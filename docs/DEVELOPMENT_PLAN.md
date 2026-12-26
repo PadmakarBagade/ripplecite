@@ -42,12 +42,12 @@ Statuses: `not started` · `in progress` · `done` (with proving test) · `block
 
 ## Phase 3 — GitHub
 
-| Requirement                                                                                | Status      | Notes / Proving Test |
-| ------------------------------------------------------------------------------------------ | ----------- | -------------------- |
-| GitHub App integration, on-demand in-memory tokens, `docs/GITHUB_APP_SETUP.md`             | not started | `SPEC.md` §5         |
-| Verified installation linking (never trust raw callback `installation_id`)                 | not started | `SPEC.md` §5         |
-| Repository discovery, pagination, size pre-check, public URL import (SSRF-safe)            | not started | `SPEC.md` §5         |
-| Webhook signature verification (raw body, constant-time), delivery dedupe, uninstall purge | not started | `SPEC.md` §5         |
+| Requirement                                                                                | Status | Notes / Proving Test                                                                                                                  |
+| ------------------------------------------------------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub App integration, on-demand in-memory tokens, `docs/GITHUB_APP_SETUP.md`             | done   | `apps/server/src/modules/github/client.ts` (RS256 JWT + in-memory token cache); `github.test.ts`                                      |
+| Verified installation linking (never trust raw callback `installation_id`)                 | done   | `GET /api/v1/github/setup` checks `GET /user/installations`; spoof blocked test in `github.test.ts`                                   |
+| Repository discovery, pagination, size pre-check, public URL import (SSRF-safe)            | done   | `packages/shared/src/github.test.ts`, `github.test.ts`, `RepoDiscoveryPage.tsx`, `RepoSummaryPage.tsx`                                |
+| Webhook signature verification (raw body, constant-time), delivery dedupe, uninstall purge | done   | `apps/server/src/modules/github/webhook.ts`, `POST /api/v1/webhooks/github`; signature/dedupe/suspend-purge tests in `github.test.ts` |
 
 ## Phase 4 — Indexing pipeline
 

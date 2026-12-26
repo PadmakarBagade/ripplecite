@@ -55,7 +55,7 @@ function AuthFrame({
 }
 
 function NotConfiguredNotice({ status }: { status: AuthStatusResponse | undefined }) {
-  if (status?.emailPassword) return null;
+  if (!status || status.emailPassword) return null;
   return (
     <p
       role="status"

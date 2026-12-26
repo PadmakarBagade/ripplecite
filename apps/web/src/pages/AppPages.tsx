@@ -2,7 +2,6 @@ import {
   BookOpen,
   FileCode2,
   FileCheck2,
-  FolderGit2,
   GitCompareArrows,
   Lightbulb,
   MessageSquare,
@@ -11,22 +10,6 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState } from '../components/EmptyState';
-
-export function RepoDiscoveryPage() {
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Connect a repository"
-        description="Browse GitHub App installations or import a public https://github.com/{owner}/{repo} URL."
-      />
-      <EmptyState
-        icon={<FolderGit2 className="h-5 w-5" />}
-        title="GitHub integration not configured"
-        description="GitHub App discovery, size pre-checks, branch selection, and SSRF-safe public URL import are implemented in Phase 3."
-      />
-    </div>
-  );
-}
 
 export function ConversationsPage() {
   return (
@@ -57,16 +40,6 @@ export function SettingsPage() {
         description="GitHub App connections, exclusion patterns, and AI provider status appear here as those phases land."
       />
     </div>
-  );
-}
-
-export function RepoSummaryPage() {
-  return (
-    <EmptyState
-      icon={<FolderGit2 className="h-5 w-5" />}
-      title="Repository summary not indexed"
-      description="Indexing progress, detected frameworks, coverage meter, entry points, and top dependencies appear here starting Phase 4."
-    />
   );
 }
 

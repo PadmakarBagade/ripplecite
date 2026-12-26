@@ -21,17 +21,17 @@ import {
   ConversationsPage,
   RepoAssistantPage,
   RepoContractsPage,
-  RepoDiscoveryPage,
   RepoDocsPage,
   RepoExplorerPage,
   RepoImpactPage,
   RepoInsightsPage,
   RepoMapPage,
-  RepoSummaryPage,
   SettingsPage,
 } from './pages/AppPages';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { RepoDiscoveryPage } from './pages/RepoDiscoveryPage';
+import { RepoSummaryPage } from './pages/RepoSummaryPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 const queryClient = new QueryClient({

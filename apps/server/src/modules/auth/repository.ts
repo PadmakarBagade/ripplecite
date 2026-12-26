@@ -15,6 +15,7 @@ export interface UserProfileRecord {
 
 export interface AuthRepository {
   findUserById(userId: string): Promise<UserProfileRecord | null>;
+  getProviderAccessToken(userId: string, providerId: string): Promise<string | null>;
   updateUserById(
     userId: string,
     patch: { name?: string; image?: string | null },
@@ -45,6 +46,15 @@ export function createDrizzleAuthRepository(db: Database): AuthRepository {
       if (!row) return null;
       const providers = await loadProviders(userId);
       return { ...row, providers };
+    },
+
+    async getProviderAccessToken(userId, providerId) {
+      const [row] = await db
+        .select({ accessToken: account.accessToken })
+        .from(account)
+        .where(and(eq(account.userId, userId), eq(account.providerId, providerId)))
+        .limit(1);
+      return row?.accessToken ?? null;
     },
 
     async updateUserById(userId, patch) {

@@ -11,6 +11,14 @@ import { createDrizzleAuthRepository } from './modules/auth/repository.js';
 import { createAuthService } from './modules/auth/service.js';
 import { createDrizzleDashboardRepository } from './modules/dashboard/repository.js';
 import { createDashboardService } from './modules/dashboard/service.js';
+import { createGitHubClient } from './modules/github/client.js';
+import { createDrizzleGitHubRepository } from './modules/github/repository.js';
+import { createGitHubService, type GitHubService } from './modules/github/service.js';
+import { createDrizzleRepositoriesRepository } from './modules/repositories/repository.js';
+import {
+  createRepositoriesService,
+  type RepositoriesService,
+} from './modules/repositories/service.js';
 import { startWorker, type WorkerHandle } from './worker.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -24,6 +32,8 @@ async function main() {
   let authRuntime;
   let authService;
   let dashboardService;
+  let githubService: GitHubService | undefined;
+  let repositoriesService: RepositoriesService | undefined;
 
   if (env.DATABASE_URL) {
     dbHandle = createDb(env.DATABASE_URL);
@@ -36,6 +46,25 @@ async function main() {
     authRuntime = createAuthRuntime({ db: dbHandle.db, env, emailSender });
     authService = createAuthService(createDrizzleAuthRepository(dbHandle.db));
     dashboardService = createDashboardService(createDrizzleDashboardRepository(dbHandle.db));
+    repositoriesService = createRepositoriesService(
+      createDrizzleRepositoriesRepository(dbHandle.db),
+    );
+    const githubClient = createGitHubClient({
+      appId: env.GITHUB_APP_ID,
+      privateKey: env.GITHUB_APP_PRIVATE_KEY,
+    });
+    githubService = createGitHubService({
+      repo: createDrizzleGitHubRepository(dbHandle.db),
+      client: githubClient,
+      authService,
+      repositoriesService,
+      flags: {
+        appSlug: env.GITHUB_APP_SLUG,
+        oauthConfigured: Boolean(env.GITHUB_APP_CLIENT_ID && env.GITHUB_APP_CLIENT_SECRET),
+        webhookSecret: env.GITHUB_WEBHOOK_SECRET,
+        maxRepoBytes: env.INDEX_MAX_REPO_BYTES,
+      },
+    });
   } else {
     logger.warn(
       'DATABASE_URL is not set — auth and database-backed endpoints will return 503 until configured',
@@ -49,10 +78,14 @@ async function main() {
     appUrl: env.APP_URL,
     isProduction: env.NODE_ENV === 'production',
     staticDir: serveStatic ? defaultStaticDir : undefined,
+    maxRepoBytes: env.INDEX_MAX_REPO_BYTES,
+    githubWebhookSecret: env.GITHUB_WEBHOOK_SECRET,
     checkDatabase: dbHandle ? () => dbHandle.ping() : undefined,
     authRuntime,
     authService,
     dashboardService,
+    githubService,
+    repositoriesService,
   });
 
   let worker: WorkerHandle | undefined;
@@ -67,6 +100,7 @@ async function main() {
         env: env.NODE_ENV,
         runWorkerInApi: env.RUN_WORKER_IN_API,
         databaseConfigured: Boolean(dbHandle),
+        githubAppConfigured: Boolean(githubService?.client.appConfigured),
       },
       'API server listening',
     );

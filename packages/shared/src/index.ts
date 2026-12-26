@@ -18,3 +18,25 @@ export {
   type MeResponse,
   type UpdateMeRequest,
 } from './auth.js';
+
+export {
+  createRepositoryRequestSchema,
+  githubDiscoveredRepoSchema,
+  githubDiscoveredReposListSchema,
+  githubInstallUrlSchema,
+  githubInstallationSchema,
+  githubInstallationsListSchema,
+  githubStatusSchema,
+  paginatedRepositoriesSchema,
+  parsePublicGitHubRepoUrl,
+  publicRepoUrlSchema,
+  repositorySummarySchema,
+  updateRepositoryRequestSchema,
+  type CreateRepositoryRequest,
+  type GitHubDiscoveredRepo,
+  type GitHubInstallationResponse,
+  type GitHubStatusResponse,
+  type PaginatedRepositoriesResponse,
+  type RepositorySummary,
+  type UpdateRepositoryRequest,
+} from './github.js';

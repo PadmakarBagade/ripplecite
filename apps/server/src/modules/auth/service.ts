@@ -16,12 +16,21 @@ function toMeResponse(record: UserProfileRecord): MeResponse {
 
 export interface AuthService {
   getProfile(userId: string): Promise<MeResponse | null>;
+  getProviderAccessToken(userId: string, providerId: string): Promise<string | null>;
   updateProfile(
     userId: string,
     patch: UpdateMeRequest,
     requestId: string,
   ): Promise<MeResponse | null>;
   deleteAccount(userId: string, requestId: string): Promise<boolean>;
+  recordAuditEvent(input: {
+    userId: string | null;
+    action: string;
+    targetType?: string;
+    targetId?: string;
+    requestId?: string;
+    metadata?: Record<string, unknown>;
+  }): Promise<void>;
 }
 
 export function createAuthService(repo: AuthRepository): AuthService {
@@ -29,6 +38,14 @@ export function createAuthService(repo: AuthRepository): AuthService {
     async getProfile(userId) {
       const record = await repo.findUserById(userId);
       return record ? toMeResponse(record) : null;
+    },
+
+    getProviderAccessToken(userId, providerId) {
+      return repo.getProviderAccessToken(userId, providerId);
+    },
+
+    recordAuditEvent(input) {
+      return repo.recordAuditEvent(input);
     },
 
     async updateProfile(userId, patch, requestId) {

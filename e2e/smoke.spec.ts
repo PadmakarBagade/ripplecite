@@ -61,8 +61,26 @@ test('dev-only design system route is excluded from production preview', async (
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 });
 
-test('login shows honest not-configured state when auth backend is unset', async ({ page }) => {
+test('login reflects auth backend configuration honestly', async ({ page }) => {
+  const statusRes = await page.request.get('/api/v1/auth/status');
+  expect(statusRes.ok()).toBe(true);
+  const status = (await statusRes.json()) as { emailPassword: boolean };
+
   await page.goto('/login');
-  await expect(page.getByText(/authentication backend is not configured/i)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+  if (status.emailPassword) {
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+    await expect(page.getByText(/authentication backend is not configured/i)).not.toBeVisible();
+  } else {
+    await expect(page.getByText(/authentication backend is not configured/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+  }
+});
+
+test('repository discovery page renders public URL import and GitHub App section', async ({
+  page,
+}) => {
+  await page.goto('/app/repos/new');
+  await expect(page.getByRole('heading', { name: 'Connect a repository' })).toBeVisible();
+  await expect(page.getByLabel('Repository URL')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Import public URL' })).toBeVisible();
 });

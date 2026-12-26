@@ -21,6 +21,10 @@ import { createAuthRoutes } from './modules/auth/routes.js';
 import type { AuthService } from './modules/auth/service.js';
 import { createDashboardRoutes } from './modules/dashboard/routes.js';
 import type { DashboardService } from './modules/dashboard/service.js';
+import { createGitHubRoutes, createGitHubWebhookHandler } from './modules/github/routes.js';
+import type { GitHubService } from './modules/github/service.js';
+import { createRepositoriesRoutes } from './modules/repositories/routes.js';
+import type { RepositoriesService } from './modules/repositories/service.js';
 
 export const APP_VERSION = '0.1.0';
 
@@ -29,11 +33,15 @@ export interface AppOptions {
   appUrl?: string | undefined;
   isProduction?: boolean | undefined;
   staticDir?: string | undefined;
+  maxRepoBytes?: number | undefined;
+  githubWebhookSecret?: string | undefined;
   checkDatabase?: (() => Promise<boolean>) | undefined;
   authRuntime?: AuthRuntime | undefined;
   authService?: AuthService | undefined;
   sessionResolver?: SessionResolver | undefined;
   dashboardService?: DashboardService | undefined;
+  githubService?: GitHubService | undefined;
+  repositoriesService?: RepositoriesService | undefined;
   providers?:
     | {
         github: boolean;
@@ -59,11 +67,15 @@ export function createApp({
   appUrl = 'http://localhost:5173',
   isProduction = false,
   staticDir,
+  maxRepoBytes = 209_715_200,
+  githubWebhookSecret,
   checkDatabase,
   authRuntime,
   authService,
   sessionResolver,
   dashboardService,
+  githubService,
+  repositoriesService,
   providers,
 }: AppOptions) {
   const app = express();
@@ -110,6 +122,16 @@ export function createApp({
       res.status(503).json(body);
     });
   }
+
+  // GitHub webhooks require the raw request bytes for HMAC-SHA256 verification.
+  app.post(
+    '/api/v1/webhooks/github',
+    express.raw({ type: '*/*', limit: '2mb' }),
+    createGitHubWebhookHandler({
+      githubService: githubService ?? null,
+      webhookSecret: githubWebhookSecret,
+    }),
+  );
 
   app.use(express.json({ limit: '1mb' }));
 
@@ -167,6 +189,26 @@ export function createApp({
     createDashboardRoutes({
       dashboardService: dashboardService ?? null,
       requireAuth,
+    }),
+  );
+  apiV1.use(
+    createGitHubRoutes({
+      githubService: githubService ?? null,
+      requireAuth,
+    }),
+  );
+  const importRateLimit = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 30,
+    code: 'IMPORT_RATE_LIMITED',
+  });
+  apiV1.post('/repositories', importRateLimit);
+  apiV1.use(
+    createRepositoriesRoutes({
+      repositoriesService: repositoriesService ?? null,
+      githubService: githubService ?? null,
+      requireAuth,
+      maxRepoBytes,
     }),
   );
   apiV1.use((req: Request, res: Response) => {
