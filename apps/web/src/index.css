@@ -1,30 +1,143 @@
 @import 'tailwindcss';
 
+/* Dark-only design system tokens (docs/SPEC.md §3). No raw hex in components. */
 :root {
   color-scheme: dark;
+
+  /* Core surfaces */
   --rc-bg: #0b0d14;
   --rc-bg-secondary: #111522;
-  --rc-surface: #151a29;
+  --rc-card: #151a29;
+  --rc-elevated: #1b2133;
   --rc-border: #252c40;
+  --rc-border-strong: #37415c;
+
+  /* Text */
   --rc-text: #f8fafc;
   --rc-text-muted: #94a3b8;
+
+  /* Brand */
   --rc-brand: #8b5cf6;
+  --rc-brand-secondary: #6366f1;
+  --rc-brand-text: #c4b5fd;
+
+  /* Semantic */
+  --rc-success: #34d399;
+  --rc-warning: #f59e0b;
+  --rc-danger: #ef4444;
+
+  /* Impact states */
   --rc-impact-modified: #f59e0b;
+  --rc-impact-direct: #f43f5e;
+  --rc-impact-indirect: #38bdf8;
+  --rc-impact-unconfirmed: #94a3b8;
+
+  /* shadcn/ui token mapping (dark-only) */
+  --background: var(--rc-bg);
+  --foreground: var(--rc-text);
+  --card: var(--rc-card);
+  --card-foreground: var(--rc-text);
+  --popover: var(--rc-elevated);
+  --popover-foreground: var(--rc-text);
+  --primary: var(--rc-brand);
+  --primary-foreground: var(--rc-bg);
+  --secondary: var(--rc-elevated);
+  --secondary-foreground: var(--rc-text);
+  --muted: var(--rc-bg-secondary);
+  --muted-foreground: var(--rc-text-muted);
+  --accent: var(--rc-elevated);
+  --accent-foreground: var(--rc-text);
+  --destructive: var(--rc-danger);
+  --destructive-foreground: var(--rc-bg);
+  --border: var(--rc-border);
+  --input: var(--rc-border);
+  --ring: var(--rc-brand);
+
+  /* Geometry (6px controls, 10px cards) */
+  --radius-control: 6px;
+  --radius-card: 10px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-surface-secondary: var(--rc-bg-secondary);
+  --color-surface-elevated: var(--rc-elevated);
+  --color-border-strong: var(--rc-border-strong);
+  --color-brand: var(--rc-brand);
+  --color-brand-secondary: var(--rc-brand-secondary);
+  --color-brand-text: var(--rc-brand-text);
+  --color-success: var(--rc-success);
+  --color-warning: var(--rc-warning);
+  --color-danger: var(--rc-danger);
+  --color-impact-modified: var(--rc-impact-modified);
+  --color-impact-direct: var(--rc-impact-direct);
+  --color-impact-indirect: var(--rc-impact-indirect);
+  --color-impact-unconfirmed: var(--rc-impact-unconfirmed);
+
+  --font-sans: 'Geist Variable', 'Geist', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
 }
 
 @layer base {
+  * {
+    border-color: var(--rc-border);
+  }
+
+  html,
   body {
     margin: 0;
     min-height: 100vh;
     background-color: var(--rc-bg);
     color: var(--rc-text);
-    font-family:
-      'Geist',
-      'Inter',
-      system-ui,
-      -apple-system,
-      sans-serif;
+    font-family: var(--font-sans);
     font-size: 14px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--rc-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* Motion defaults: 120-200ms, honor reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Graph / impact double border cue for Modified nodes */
+.rc-impact-modified-border {
+  border: 2px solid var(--rc-impact-modified);
+  outline: 1px solid var(--rc-impact-modified);
+  outline-offset: 2px;
 }
