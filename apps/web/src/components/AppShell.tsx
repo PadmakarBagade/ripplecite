@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { authStatusSchema } from '@ripplecite/shared';
 import {
   FolderGit2,
   LayoutDashboard,
+  LogOut,
   Menu,
   MessageSquare,
   Search,
@@ -12,6 +15,8 @@ import {
 } from 'lucide-react';
 import { Logo } from './Logo';
 import { Button } from './ui/button';
+import { apiFetch } from '../lib/api-client';
+import { authClient } from '../lib/auth-client';
 import { useUiStore } from '../stores/ui-store';
 import { cn } from '../lib/utils';
 
@@ -23,6 +28,37 @@ const navItems = [
 ] as const;
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const authStatus = useQuery({
+    queryKey: ['auth-status'],
+    queryFn: async () => authStatusSchema.parse(await apiFetch<unknown>('/api/v1/auth/status')),
+    retry: false,
+    staleTime: 60_000,
+  });
+
+  const sessionQuery = useQuery({
+    queryKey: ['session-user'],
+    queryFn: async () => {
+      const result = await authClient.getSession();
+      return result.data?.user ?? null;
+    },
+    enabled: authStatus.data?.emailPassword === true,
+    retry: false,
+    staleTime: 30_000,
+  });
+
+  const sessionUser = sessionQuery.data ?? null;
+
+  const handleSignOut = async () => {
+    await authClient.signOut();
+    queryClient.removeQueries({ queryKey: ['session-user'] });
+    queryClient.removeQueries({ queryKey: ['me'] });
+    onNavigate?.();
+    void navigate('/login');
+  };
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-14 items-center justify-between border-b border-border px-4">
@@ -72,7 +108,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         })}
       </nav>
 
-      <div className="border-t border-border p-3">
+      <div className="space-y-1 border-t border-border p-3">
         <NavLink
           to="/app/profile"
           onClick={onNavigate}
@@ -86,8 +122,18 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           }
         >
           <User className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Profile</span>
+          <span className="truncate">{sessionUser?.name ?? 'Profile'}</span>
         </NavLink>
+        {sessionUser && (
+          <button
+            type="button"
+            onClick={() => void handleSignOut()}
+            className="flex w-full items-center gap-2.5 rounded-[var(--radius-control)] border border-transparent px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-card hover:text-foreground cursor-pointer"
+          >
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Sign out</span>
+          </button>
+        )}
       </div>
     </div>
   );

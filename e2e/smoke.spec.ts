@@ -60,3 +60,9 @@ test('dev-only design system route is excluded from production preview', async (
   await page.goto('/__design-system');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 });
+
+test('login shows honest not-configured state when auth backend is unset', async ({ page }) => {
+  await page.goto('/login');
+  await expect(page.getByText(/authentication backend is not configured/i)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+});

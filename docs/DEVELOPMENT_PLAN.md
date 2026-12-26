@@ -32,12 +32,13 @@ Statuses: `not started` · `in progress` · `done` (with proving test) · `block
 
 ## Phase 2 — Auth and database
 
-| Requirement                                                                           | Status      | Notes / Proving Test              |
-| ------------------------------------------------------------------------------------- | ----------- | --------------------------------- |
-| Full Drizzle schema & migrations (`SPEC.md` §13)                                      | not started | Postgres + `pgvector` + `pg_trgm` |
-| Better Auth (email/password, verify/reset, GitHub, optional Google, sessions, delete) | not started | `SPEC.md` §5                      |
-| AES-256-GCM token encryption, CSRF, strict headers/CSP, rate limiting                 | not started | `SPEC.md` §15                     |
-| `/me`, `/profile`, `/dashboard` & cross-user isolation tests                          | not started | `SPEC.md` §14, §15                |
+| Requirement                                                                           | Status  | Notes / Proving Test                                                                                                                                         |
+| ------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Full Drizzle schema & migrations (`SPEC.md` §13)                                      | done    | 32 tables generated (`apps/server/drizzle/0000_amazing_karma.sql`), `halfvec(768)` + HNSW, `tsvector` + GIN, partial unique index; `docs/DATABASE_SCHEMA.md` |
+| Better Auth (email/password, verify/reset, GitHub, optional Google, sessions, delete) | done    | `apps/server/src/modules/auth/auth.ts`, wired `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/app/profile`                  |
+| AES-256-GCM token encryption, CSRF, strict headers/CSP, rate limiting                 | done    | `apps/server/src/lib/crypto.test.ts` (3 tests), `apps/server/src/security.test.ts` (4 tests)                                                                 |
+| `/me`, `/profile`, `/dashboard` & cross-user isolation tests                          | done    | `apps/server/src/modules/auth/auth.test.ts` (2 tests); unit/route tests pass                                                                                 |
+| Live PostgreSQL + `pgvector` migration & Better Auth integration test                 | blocked | Docker daemon not running; local Windows `postgresql-x64-18` lacks `pgvector`. Run `DATABASE_URL=... pnpm test` when Docker/Neon DB is available.            |
 
 ## Phase 3 — GitHub
 

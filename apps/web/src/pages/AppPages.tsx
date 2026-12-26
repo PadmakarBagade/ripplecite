@@ -1,41 +1,16 @@
-import { Link } from 'react-router';
 import {
   BookOpen,
   FileCode2,
   FileCheck2,
   FolderGit2,
   GitCompareArrows,
-  LayoutDashboard,
   Lightbulb,
   MessageSquare,
   Network,
   Settings,
-  User,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState } from '../components/EmptyState';
-import { Button } from '../components/ui/button';
-
-export function DashboardPage() {
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Overview"
-        description="Connected repositories, indexing activity, language distribution, and recent impact reports."
-        actions={
-          <Button asChild>
-            <Link to="/app/repos/new">Connect repository</Link>
-          </Button>
-        }
-      />
-      <EmptyState
-        icon={<LayoutDashboard className="h-5 w-5" />}
-        title="No repositories indexed yet"
-        description="Database-backed metrics, recent repositories, conversations, and impact reports populate here once authentication (Phase 2), GitHub (Phase 3), and indexing (Phase 4) are connected."
-      />
-    </div>
-  );
-}
 
 export function RepoDiscoveryPage() {
   return (
@@ -78,24 +53,8 @@ export function SettingsPage() {
       />
       <EmptyState
         icon={<Settings className="h-5 w-5" />}
-        title="Settings connect in Phases 2–8"
-        description="No live configuration controls are rendered until Better Auth, GitHub App, and Gemini status endpoints exist."
-      />
-    </div>
-  );
-}
-
-export function ProfilePage() {
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Profile"
-        description="Manage your name, avatar, password, active sessions, linked accounts, and account deletion."
-      />
-      <EmptyState
-        icon={<User className="h-5 w-5" />}
-        title="Profile connects in Phase 2"
-        description="Account management endpoints backed by Better Auth are added in Phase 2."
+        title="Settings connect in Phases 3–8"
+        description="GitHub App connections, exclusion patterns, and AI provider status appear here as those phases land."
       />
     </div>
   );

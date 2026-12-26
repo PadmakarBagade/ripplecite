@@ -19,8 +19,6 @@ import {
 import { OnboardingPage } from './pages/OnboardingPage';
 import {
   ConversationsPage,
-  DashboardPage,
-  ProfilePage,
   RepoAssistantPage,
   RepoContractsPage,
   RepoDiscoveryPage,
@@ -32,6 +30,8 @@ import {
   RepoSummaryPage,
   SettingsPage,
 } from './pages/AppPages';
+import { DashboardPage } from './pages/DashboardPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 const queryClient = new QueryClient({

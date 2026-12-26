@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { toNodeHandler } from 'better-auth/node';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import {
   healthResponseSchema,
@@ -8,12 +9,39 @@ import {
   type ApiErrorResponse,
 } from '@ripplecite/shared';
 import type { Logger } from './logger.js';
+import { createOriginGuard, createRateLimiter, createSecurityHeaders } from './lib/security.js';
+import type { AuthRuntime } from './modules/auth/auth.js';
+import {
+  createBetterAuthSessionResolver,
+  createRequireAuth,
+  type AuthenticatedUser,
+  type SessionResolver,
+} from './modules/auth/middleware.js';
+import { createAuthRoutes } from './modules/auth/routes.js';
+import type { AuthService } from './modules/auth/service.js';
+import { createDashboardRoutes } from './modules/dashboard/routes.js';
+import type { DashboardService } from './modules/dashboard/service.js';
 
 export const APP_VERSION = '0.1.0';
 
 export interface AppOptions {
   logger: Logger;
+  appUrl?: string | undefined;
+  isProduction?: boolean | undefined;
   staticDir?: string | undefined;
+  checkDatabase?: (() => Promise<boolean>) | undefined;
+  authRuntime?: AuthRuntime | undefined;
+  authService?: AuthService | undefined;
+  sessionResolver?: SessionResolver | undefined;
+  dashboardService?: DashboardService | undefined;
+  providers?:
+    | {
+        github: boolean;
+        google: boolean;
+        smtpConfigured: boolean;
+        emailVerificationRequired: boolean;
+      }
+    | undefined;
 }
 
 declare global {
@@ -21,13 +49,30 @@ declare global {
   namespace Express {
     interface Request {
       requestId: string;
+      authUser?: AuthenticatedUser;
     }
   }
 }
 
-export function createApp({ logger, staticDir }: AppOptions) {
+export function createApp({
+  logger,
+  appUrl = 'http://localhost:5173',
+  isProduction = false,
+  staticDir,
+  checkDatabase,
+  authRuntime,
+  authService,
+  sessionResolver,
+  dashboardService,
+  providers,
+}: AppOptions) {
   const app = express();
   app.disable('x-powered-by');
+  if (isProduction) {
+    app.set('trust proxy', 1);
+  }
+
+  app.use(createSecurityHeaders(isProduction));
 
   app.use((req: Request, res: Response, next: NextFunction) => {
     const headerId = req.header('x-request-id');
@@ -36,6 +81,35 @@ export function createApp({ logger, staticDir }: AppOptions) {
     res.setHeader('x-request-id', requestId);
     next();
   });
+
+  const authRateLimit = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+    code: 'AUTH_RATE_LIMITED',
+  });
+
+  // Mount Better Auth before express.json() so it reads the raw request body.
+  if (authRuntime) {
+    const handler = toNodeHandler(authRuntime.auth);
+    app.all(
+      '/api/auth/{*splat}',
+      authRateLimit,
+      (req: Request, res: Response, next: NextFunction) => {
+        void handler(req, res).catch(next);
+      },
+    );
+  } else {
+    app.all('/api/auth/{*splat}', (req: Request, res: Response) => {
+      const body: ApiErrorResponse = {
+        error: {
+          code: 'AUTH_NOT_CONFIGURED',
+          message: 'Authentication service is not configured (DATABASE_URL is unset).',
+          requestId: req.requestId,
+        },
+      };
+      res.status(503).json(body);
+    });
+  }
 
   app.use(express.json({ limit: '1mb' }));
 
@@ -48,19 +122,53 @@ export function createApp({ logger, staticDir }: AppOptions) {
     res.status(200).json(payload);
   });
 
-  app.get('/ready', (_req: Request, res: Response) => {
-    // Database readiness probe will be wired in Phase 2.
+  app.get('/ready', async (_req: Request, res: Response) => {
+    if (!checkDatabase) {
+      const payload = readinessResponseSchema.parse({
+        status: 'ready',
+        service: 'api',
+        checks: { database: 'skipped' },
+      });
+      res.status(200).json(payload);
+      return;
+    }
+
+    const ok = await checkDatabase();
     const payload = readinessResponseSchema.parse({
-      status: 'ready',
+      status: ok ? 'ready' : 'not_ready',
       service: 'api',
-      checks: {
-        database: 'skipped',
-      },
+      checks: { database: ok ? 'ok' : 'error' },
     });
-    res.status(200).json(payload);
+    res.status(ok ? 200 : 503).json(payload);
   });
 
+  const resolvedProviders = providers ??
+    authRuntime?.providers ?? {
+      github: false,
+      google: false,
+      smtpConfigured: false,
+      emailVerificationRequired: false,
+    };
+
+  const effectiveResolver =
+    sessionResolver ?? (authRuntime ? createBetterAuthSessionResolver(authRuntime) : null);
+  const requireAuth = createRequireAuth(effectiveResolver);
+
   const apiV1 = express.Router();
+  apiV1.use(createOriginGuard([appUrl]));
+  apiV1.use(
+    createAuthRoutes({
+      authService: authService ?? null,
+      requireAuth,
+      providers: resolvedProviders,
+    }),
+  );
+  apiV1.use(
+    createDashboardRoutes({
+      dashboardService: dashboardService ?? null,
+      requireAuth,
+    }),
+  );
   apiV1.use((req: Request, res: Response) => {
     const body: ApiErrorResponse = {
       error: {
