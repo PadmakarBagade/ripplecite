@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: dark;
+  --rc-bg: #0b0d14;
+  --rc-bg-secondary: #111522;
+  --rc-surface: #151a29;
+  --rc-border: #252c40;
+  --rc-text: #f8fafc;
+  --rc-text-muted: #94a3b8;
+  --rc-brand: #8b5cf6;
+  --rc-impact-modified: #f59e0b;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--rc-bg);
+    color: var(--rc-text);
+    font-family:
+      'Geist',
+      'Inter',
+      system-ui,
+      -apple-system,
+      sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+}

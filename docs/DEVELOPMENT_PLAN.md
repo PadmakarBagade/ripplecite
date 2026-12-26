@@ -1,0 +1,129 @@
+# Ripplecite Development Plan
+
+Tracks every requirement from [`SPEC.md`](SPEC.md).
+
+Statuses: `not started` · `in progress` · `done` (with proving test) · `blocked` (with reason).
+
+## Phase 0 — Plan and scaffold
+
+| Requirement                                                                         | Status  | Notes / Proving Test                                                                               |
+| ----------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| Read `SPEC.md` and audit contradictions/blockers                                    | done    | Documented in Phase 0 plan & `docs/ARCHITECTURE.md`                                                |
+| Root `AGENTS.md` (< 5 KB)                                                           | done    | Verified 3,214 bytes (< 5,120 bytes)                                                               |
+| `docs/ARCHITECTURE.md` & `docs/DEVELOPMENT_PLAN.md`                                 | done    | Initialized and updated                                                                            |
+| `.env.example` with all §19 variables                                               | done    | Matches `SPEC.md` §19; env rules tested in `apps/server/src/app.test.ts`                           |
+| `pnpm` monorepo (`apps/web`, `apps/server`, `packages/shared`, `packages/analyzer`) | done    | TypeScript `6.0.3` pinned; `pnpm build` & `pnpm typecheck` exit 0                                  |
+| ESLint + Prettier config                                                            | done    | `pnpm lint` & `pnpm format:check` exit 0                                                           |
+| Vitest workspace config + unit smoke tests                                          | done    | `pnpm test`: 4 files, 7 tests passed                                                               |
+| Playwright config + smoke test                                                      | done    | `pnpm test:e2e`: 1 passed (6.7s) on Chromium v1260                                                 |
+| `docker-compose.yml` (`pgvector` Postgres 17)                                       | done    | `docker compose config -q` exits 0 (Compose v5.5.1); live DB container startup deferred to Phase 2 |
+| Multi-stage `Dockerfile` (with `git`)                                               | blocked | Authored; `docker build` not yet executed (unverified until Phase 10/11)                           |
+| `.github/workflows/ci.yml`                                                          | done    | Authored matching Phase 0 gate commands (not yet run on GitHub Actions)                            |
+| Clean install, build, lint, format, test gate                                       | done    | `pnpm install --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `build`, `test`, `test:e2e` |
+
+## Phase 1 — Design system
+
+| Requirement                                                                                                                                                                                                                      | Status      | Notes / Proving Test |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------- |
+| Dark-only CSS variable tokens & Tailwind v4 / shadcn theme                                                                                                                                                                       | not started | `SPEC.md` §3         |
+| Geist & JetBrains Mono fonts, original SVG logo + favicon                                                                                                                                                                        | not started | `SPEC.md` §3         |
+| Shared components (`AppShell`, `PageHeader`, `StatCard`, `DataTable`, `EmptyState`, `ErrorState`, `Skeleton`, `StatusBadge`, `ConfirmDialog`, `Toast`, `CodeViewer`, `CodeRef`, `GraphCanvas`, `EvidencePanel`, `CoverageMeter`) | not started | `SPEC.md` §3         |
+| Route skeleton & responsive shell (1440 / 768 / 375 px)                                                                                                                                                                          | not started | `SPEC.md` §3, §4     |
+
+## Phase 2 — Auth and database
+
+| Requirement                                                                           | Status      | Notes / Proving Test              |
+| ------------------------------------------------------------------------------------- | ----------- | --------------------------------- |
+| Full Drizzle schema & migrations (`SPEC.md` §13)                                      | not started | Postgres + `pgvector` + `pg_trgm` |
+| Better Auth (email/password, verify/reset, GitHub, optional Google, sessions, delete) | not started | `SPEC.md` §5                      |
+| AES-256-GCM token encryption, CSRF, strict headers/CSP, rate limiting                 | not started | `SPEC.md` §15                     |
+| `/me`, `/profile`, `/dashboard` & cross-user isolation tests                          | not started | `SPEC.md` §14, §15                |
+
+## Phase 3 — GitHub
+
+| Requirement                                                                                | Status      | Notes / Proving Test |
+| ------------------------------------------------------------------------------------------ | ----------- | -------------------- |
+| GitHub App integration, on-demand in-memory tokens, `docs/GITHUB_APP_SETUP.md`             | not started | `SPEC.md` §5         |
+| Verified installation linking (never trust raw callback `installation_id`)                 | not started | `SPEC.md` §5         |
+| Repository discovery, pagination, size pre-check, public URL import (SSRF-safe)            | not started | `SPEC.md` §5         |
+| Webhook signature verification (raw body, constant-time), delivery dedupe, uninstall purge | not started | `SPEC.md` §5         |
+
+## Phase 4 — Indexing pipeline
+
+| Requirement                                                                             | Status      | Notes / Proving Test  |
+| --------------------------------------------------------------------------------------- | ----------- | --------------------- |
+| `pg-boss` worker pipeline, SSE progress stream, cancel, stalled-job sweep               | not started | `SPEC.md` §6          |
+| Safe git fetch (no hooks/submodules/LFS/symlinks, path traversal guard, cleanup)        | not started | `SPEC.md` §6          |
+| Filtering (`.gitignore`, `.rippleciteignore`, excludes, limits) & secret scan/redaction | not started | `SPEC.md` §6          |
+| Symbol-aware chunking, incremental content-hash reuse, atomic snapshot publish          | not started | `SPEC.md` §6          |
+| Coverage report per snapshot & snapshot retention cleanup                               | not started | `SPEC.md` §6, §7, §13 |
+
+## Phase 5 — Relationship engine
+
+| Requirement                                                                                                                    | Status      | Notes / Proving Test |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------- | -------------------- |
+| Ground-truth fixtures (Express+React+Prisma & FastAPI) written first                                                           | not started | `SPEC.md` §17        |
+| Deep TS/TSX/JS/JSX analyzer (`ts-morph` + TS 6.0)                                                                              | not started | `SPEC.md` §7         |
+| Structural Python analyzer (`web-tree-sitter`) & basic fallback                                                                | not started | `SPEC.md` §7         |
+| Framework extractors (Express, Next.js, FastAPI, Flask, fetch/axios, Prisma, Drizzle, Mongoose, SQLAlchemy, env/config, tests) | not started | `SPEC.md` §7         |
+| Stable node keys, rename detection, architectural layers, edge evidence                                                        | not started | `SPEC.md` §7         |
+
+## Phase 6 — Brain Map and Explorer
+
+| Requirement                                                                                                             | Status      | Notes / Proving Test |
+| ----------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------- |
+| Explorer (virtualized tree, tabs, lazy read-only Monaco, search, outline, relations)                                    | not started | `SPEC.md` §4         |
+| Brain Map (6 views, React Flow + ELK worker, budget ~300/600, list view, legend, shortest path, export PNG/SVG/Mermaid) | not started | `SPEC.md` §8         |
+
+## Phase 7 — Change impact analysis
+
+| Requirement                                                                                | Status      | Notes / Proving Test |
+| ------------------------------------------------------------------------------------------ | ----------- | -------------------- |
+| Symbol-level git diff, cosmetic filtering, cycle-safe BFS, path provenance                 | not started | `SPEC.md` §9         |
+| Behavioral rules & 5 distinct finding types + CI check-run ingestion                       | not started | `SPEC.md` §9         |
+| What-if, commit/branch comparisons, before/after graph diff, review priority, export `.md` | not started | `SPEC.md` §9         |
+| All 12 impact scenarios passing                                                            | not started | `SPEC.md` §17        |
+
+## Phase 7A — Change Contract
+
+| Requirement                                                                    | Status      | Notes / Proving Test |
+| ------------------------------------------------------------------------------ | ----------- | -------------------- |
+| Create, edit draft, freeze (immutable + versioning), warn on protected overlap | not started | `SPEC.md` §9A        |
+| Reconcile with 5-status precedence, review notes, blind spots, export `.md`    | not started | `SPEC.md` §9A        |
+| All contract status & immutability tests                                       | not started | `SPEC.md` §17        |
+
+## Phase 7B — Human-confirmed links and Trust Score
+
+| Requirement                                                                          | Status      | Notes / Proving Test |
+| ------------------------------------------------------------------------------------ | ----------- | -------------------- |
+| Unresolved link candidates, confirm/reject/undo, persistence & staleness on re-index | not started | `SPEC.md` §7, §17    |
+| On-demand Trust Score backtest (parent-only, 20-commit min, caveats)                 | not started | `SPEC.md` §9B, §17   |
+
+## Phase 8 — AI and assistant
+
+| Requirement                                                                             | Status      | Notes / Proving Test |
+| --------------------------------------------------------------------------------------- | ----------- | -------------------- |
+| Gemini provider (`@google/genai`), `AI_DATA_POLICY` privacy gate, token caps            | not started | `SPEC.md` §10        |
+| Hybrid retrieval (pgvector `halfvec(768)` HNSW iterative + FTS + trigram + RRF + 1-hop) | not started | `SPEC.md` §10        |
+| Streaming SSE assistant, ID-only citation validation, refusal on weak evidence, history | not started | `SPEC.md` §10        |
+
+## Phase 9 — Documentation and insights
+
+| Requirement                                                                              | Status      | Notes / Proving Test |
+| ---------------------------------------------------------------------------------------- | ----------- | -------------------- |
+| Doc generator (9 types, background job, edit/version, Mermaid, export `.md`/zip)         | not started | `SPEC.md` §11        |
+| Code insights (complexity, duplicates, TODOs, unused, risky patterns, cycles, dismissal) | not started | `SPEC.md` §12        |
+
+## Phase 10 — Hardening
+
+| Requirement                                                                     | Status      | Notes / Proving Test |
+| ------------------------------------------------------------------------------- | ----------- | -------------------- |
+| Full E2E suite, security review, accessibility audit, 500/2000-file perf checks | not started | `SPEC.md` §16–§18    |
+| Real running app screenshots embedded on Landing page                           | not started | `SPEC.md` §4         |
+
+## Phase 11 — Deployment and documentation
+
+| Requirement                                                                                         | Status      | Notes / Proving Test    |
+| --------------------------------------------------------------------------------------------------- | ----------- | ----------------------- |
+| `docs/API_DOCUMENTATION.md`, `docs/DATABASE_SCHEMA.md`, `docs/DEPLOYMENT.md`, `docs/LIMITATIONS.md` | not started | `SPEC.md` §14, §19, §20 |
+| Render + Neon Postgres deployment guide & acceptance criteria report                                | not started | `SPEC.md` §18, §19      |

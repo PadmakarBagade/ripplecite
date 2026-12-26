@@ -1,0 +1,36 @@
+{
+  "name": "ripplecite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=24.22.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @ripplecite/server dev:api",
+    "dev:worker": "pnpm --filter @ripplecite/server dev:worker",
+    "dev:web": "pnpm --filter @ripplecite/web dev",
+    "build": "pnpm --filter @ripplecite/shared build && pnpm --filter @ripplecite/analyzer build && pnpm --filter @ripplecite/server build && pnpm --filter @ripplecite/web build",
+    "typecheck": "pnpm --filter @ripplecite/shared build && pnpm --filter @ripplecite/analyzer build && pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}
