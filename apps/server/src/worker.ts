@@ -1,3 +1,4 @@
+import './load-dotenv.js';
 import { pathToFileURL } from 'node:url';
 import { ANALYZER_VERSION } from '@ripplecite/analyzer';
 import { loadEnv } from './env.js';

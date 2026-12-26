@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { meResponseSchema, type MeResponse } from '@ripplecite/shared';
@@ -25,8 +25,8 @@ interface SessionRow {
 export function ProfilePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [name, setName] = useState('');
-  const [image, setImage] = useState('');
+  const [draftName, setDraftName] = useState<string | null>(null);
+  const [draftImage, setDraftImage] = useState<string | null>(null);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [pwMessage, setPwMessage] = useState<string | null>(null);
@@ -50,12 +50,8 @@ export function ProfilePage() {
     retry: false,
   });
 
-  useEffect(() => {
-    if (meQuery.data) {
-      setName(meQuery.data.name);
-      setImage(meQuery.data.image ?? '');
-    }
-  }, [meQuery.data]);
+  const name = draftName ?? meQuery.data?.name ?? '';
+  const image = draftImage ?? meQuery.data?.image ?? '';
 
   const updateMutation = useMutation({
     mutationFn: async () =>
@@ -70,6 +66,8 @@ export function ProfilePage() {
       ),
     onSuccess: (updated) => {
       queryClient.setQueryData(['me'], updated);
+      setDraftName(null);
+      setDraftImage(null);
       toast({ tone: 'success', title: 'Profile updated' });
     },
     onError: (err) => {
@@ -196,7 +194,7 @@ export function ProfilePage() {
               <Input
                 id="profile-name"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => setDraftName(e.target.value)}
                 required
               />
             </div>
@@ -208,7 +206,7 @@ export function ProfilePage() {
                 id="profile-image"
                 type="url"
                 value={image}
-                onChange={(e) => setImage(e.target.value)}
+                onChange={(e) => setDraftImage(e.target.value)}
                 placeholder="https://avatars.githubusercontent.com/..."
               />
             </div>

@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './load-dotenv.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';

@@ -68,5 +68,5 @@ Each module owns its `routes`, `service`, `repository` (data access), and `tests
 ## 6. Verification Notes (Phase 0)
 
 - Target runtime: **Node 24 LTS** (`>=24.22.0`). Node 26 became Active LTS in Oct 2026; local environment currently runs Node `v24.22.1`.
-- Database image: `pgvector/pgvector:0.8-pg17` (PostgreSQL 17 + pgvector 0.8.x supporting `halfvec` and HNSW iterative scans; broad parity with Neon Postgres).
+- Database image: `pgvector/pgvector:0.8.7-pg17` (PostgreSQL 17 + pgvector 0.8.7 supporting `halfvec` and HNSW iterative scans; broad parity with Neon Postgres).
 - Default AI env placeholders: `GEMINI_EMBEDDING_MODEL=gemini-embedding-2`, `GEMINI_CHAT_MODEL=gemini-helium` (configurable; verify against live `/v1beta/models` in Phase 8).
