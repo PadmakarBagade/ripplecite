@@ -1,11 +1,9 @@
 import {
   BookOpen,
-  FileCode2,
   FileCheck2,
   GitCompareArrows,
   Lightbulb,
   MessageSquare,
-  Network,
   Settings,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
@@ -43,16 +41,6 @@ export function SettingsPage() {
   );
 }
 
-export function RepoMapPage() {
-  return (
-    <EmptyState
-      icon={<Network className="h-5 w-5" />}
-      title="Brain Map requires a published snapshot"
-      description="Interactive React Flow + ELK views, edge legend, filters, and list view activate in Phase 6."
-    />
-  );
-}
-
 export function RepoImpactPage() {
   return (
     <EmptyState
@@ -69,16 +57,6 @@ export function RepoContractsPage() {
       icon={<FileCheck2 className="h-5 w-5" />}
       title="No Change Contracts yet"
       description="Create, freeze, reconcile, review, and export Change Contracts starting Phase 7A."
-    />
-  );
-}
-
-export function RepoExplorerPage() {
-  return (
-    <EmptyState
-      icon={<FileCode2 className="h-5 w-5" />}
-      title="Explorer requires an indexed snapshot"
-      description="Virtualized file tree, lazy read-only Monaco editor, outline, and relations activate in Phase 6."
     />
   );
 }

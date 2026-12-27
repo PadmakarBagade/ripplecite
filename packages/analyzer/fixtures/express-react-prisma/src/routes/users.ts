@@ -12,4 +12,3 @@ usersRouter.post('/', async (req, res) => {
   const user = await createUser(req.body.email, req.body.name);
   res.status(201).json(user);
 });
-

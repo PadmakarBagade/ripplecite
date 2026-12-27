@@ -8,4 +8,3 @@ app.use('/api/users', usersRouter);
 export function getPort() {
   return config.databaseUrl ? 3000 : 3001;
 }
-

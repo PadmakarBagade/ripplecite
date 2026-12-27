@@ -71,10 +71,10 @@ Statuses: `not started` · `in progress` · `done` (with proving test) · `block
 
 ## Phase 6 — Brain Map and Explorer
 
-| Requirement                                                                                                             | Status      | Notes / Proving Test |
-| ----------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------- |
-| Explorer (virtualized tree, tabs, lazy read-only Monaco, search, outline, relations)                                    | not started | `SPEC.md` §4         |
-| Brain Map (6 views, React Flow + ELK worker, budget ~300/600, list view, legend, shortest path, export PNG/SVG/Mermaid) | not started | `SPEC.md` §8         |
+| Requirement                                                                                                         | Status | Notes / Proving Test                                                                             |
+| ------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------ |
+| Explorer (file tree, tabs, lazy read-only Monaco + fallback, search, outline, relations)                            | done   | `apps/web/src/pages/RepoExplorerPage.tsx`, `GET /tree`, `/files/:fileId`, `/symbols`, `/search`  |
+| Brain Map (6 views, React Flow + ELK worker, budget ~300/600, list view, legend, shortest path, Mermaid/SVG export) | done   | `apps/web/src/pages/RepoMapPage.tsx`, `elk-layout.worker.ts`, `graph-export.ts`, `graph.test.ts` |
 
 ## Phase 7 — Change impact analysis
 

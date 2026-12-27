@@ -21,6 +21,8 @@ import {
   INDEX_QUEUE_NAME,
   type IndexingService,
 } from './modules/indexing/service.js';
+import { createDrizzleGraphRepository } from './modules/graph/repository.js';
+import { createGraphService, type GraphService } from './modules/graph/service.js';
 import { createDrizzleRepositoriesRepository } from './modules/repositories/repository.js';
 import {
   createRepositoriesService,
@@ -42,6 +44,7 @@ async function main() {
   let githubService: GitHubService | undefined;
   let repositoriesService: RepositoriesService | undefined;
   let indexingService: IndexingService | undefined;
+  let graphService: GraphService | undefined;
   let apiBoss: PgBoss | undefined;
 
   if (env.DATABASE_URL) {
@@ -111,6 +114,7 @@ async function main() {
           }
         : undefined,
     });
+    graphService = createGraphService(createDrizzleGraphRepository(dbHandle.db));
   } else {
     logger.warn(
       'DATABASE_URL is not set — auth and database-backed endpoints will return 503 until configured',
@@ -133,6 +137,7 @@ async function main() {
     githubService,
     repositoriesService,
     indexingService,
+    graphService,
   });
 
   let worker: WorkerHandle | undefined;

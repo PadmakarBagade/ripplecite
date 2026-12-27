@@ -33,7 +33,6 @@ describe('App routes', () => {
     renderAt('/app/repos/sample-id/map');
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Repository sections' })).toBeInTheDocument();
-    expect(screen.getByText(/Brain Map requires a published snapshot/i)).toBeInTheDocument();
   });
 
   it('renders real sign-in form on /login', () => {

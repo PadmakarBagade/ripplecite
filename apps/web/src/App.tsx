@@ -22,16 +22,16 @@ import {
   RepoAssistantPage,
   RepoContractsPage,
   RepoDocsPage,
-  RepoExplorerPage,
   RepoImpactPage,
   RepoInsightsPage,
-  RepoMapPage,
   SettingsPage,
 } from './pages/AppPages';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RepoDiscoveryPage } from './pages/RepoDiscoveryPage';
 import { RepoSummaryPage } from './pages/RepoSummaryPage';
+import { RepoMapPage } from './pages/RepoMapPage';
+import { RepoExplorerPage } from './pages/RepoExplorerPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 const queryClient = new QueryClient({

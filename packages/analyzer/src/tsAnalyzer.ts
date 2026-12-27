@@ -122,7 +122,7 @@ export async function analyzeTypeScriptProject(input: TsAnalyzeInput): Promise<T
   }
 
   const tsConfigPath = path.join(input.rootDir, 'tsconfig.json');
-  let hasTsConfig = false;
+  let hasTsConfig: boolean;
   try {
     await fs.access(tsConfigPath);
     hasTsConfig = true;

@@ -111,4 +111,3 @@ export function extractPrismaSchema(filePath: string, content: string): PrismaEx
 
   return { symbols, nodes, edges };
 }
-

@@ -27,6 +27,8 @@ import { createRepositoriesRoutes } from './modules/repositories/routes.js';
 import type { RepositoriesService } from './modules/repositories/service.js';
 import { createIndexingRoutes } from './modules/indexing/routes.js';
 import type { IndexingService } from './modules/indexing/service.js';
+import { createGraphRoutes } from './modules/graph/routes.js';
+import type { GraphService } from './modules/graph/service.js';
 
 export const APP_VERSION = '0.1.0';
 
@@ -45,6 +47,7 @@ export interface AppOptions {
   githubService?: GitHubService | undefined;
   repositoriesService?: RepositoriesService | undefined;
   indexingService?: IndexingService | undefined;
+  graphService?: GraphService | undefined;
   providers?:
     | {
         github: boolean;
@@ -80,6 +83,7 @@ export function createApp({
   githubService,
   repositoriesService,
   indexingService,
+  graphService,
   providers,
 }: AppOptions) {
   const app = express();
@@ -218,6 +222,12 @@ export function createApp({
   apiV1.use(
     createIndexingRoutes({
       indexingService: indexingService ?? null,
+      requireAuth,
+    }),
+  );
+  apiV1.use(
+    createGraphRoutes({
+      graphService: graphService ?? null,
       requireAuth,
     }),
   );

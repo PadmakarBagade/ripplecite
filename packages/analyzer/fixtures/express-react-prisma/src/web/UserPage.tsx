@@ -16,4 +16,3 @@ export async function saveUser(email: string, name: string) {
 export function UserPage({ name }: { name: string }) {
   return <UserCard name={name} />;
 }
-

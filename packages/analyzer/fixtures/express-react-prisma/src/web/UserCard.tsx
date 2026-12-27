@@ -7,4 +7,3 @@ export function UserCard({ name }: { name: string }) {
     </div>
   );
 }
-
