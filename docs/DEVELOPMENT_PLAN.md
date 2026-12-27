@@ -78,12 +78,12 @@ Statuses: `not started` · `in progress` · `done` (with proving test) · `block
 
 ## Phase 7 — Change impact analysis
 
-| Requirement                                                                                | Status      | Notes / Proving Test |
-| ------------------------------------------------------------------------------------------ | ----------- | -------------------- |
-| Symbol-level git diff, cosmetic filtering, cycle-safe BFS, path provenance                 | not started | `SPEC.md` §9         |
-| Behavioral rules & 5 distinct finding types + CI check-run ingestion                       | not started | `SPEC.md` §9         |
-| What-if, commit/branch comparisons, before/after graph diff, review priority, export `.md` | not started | `SPEC.md` §9         |
-| All 12 impact scenarios passing                                                            | not started | `SPEC.md` §17        |
+| Requirement                                                                                | Status | Notes / Proving Test                                                                                  |
+| ------------------------------------------------------------------------------------------ | ------ | ----------------------------------------------------------------------------------------------------- |
+| Symbol-level git diff, cosmetic filtering, cycle-safe BFS, path provenance                 | done   | `packages/analyzer/src/impact.ts` (`diffSnapshots`, `analyzeImpact`, `isCosmeticOnlyChange`)          |
+| Behavioral rules & 5 distinct finding types + CI check-run ingestion                       | done   | `confirmed_structural`, `user_confirmed`, `potential_behavioral`, `inferred`, `verified_failing_test` |
+| What-if, commit/branch comparisons, before/after graph diff, review priority, export `.md` | done   | `apps/server/src/modules/impact/*`, `apps/web/src/pages/RepoImpactPage.tsx`, `impact.test.ts`         |
+| All 12 impact scenarios passing                                                            | done   | `packages/analyzer/src/impact.test.ts` (12 scenarios per `SPEC.md` §17)                               |
 
 ## Phase 7A — Change Contract
 

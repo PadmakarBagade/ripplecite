@@ -22,10 +22,10 @@ import {
   RepoAssistantPage,
   RepoContractsPage,
   RepoDocsPage,
-  RepoImpactPage,
   RepoInsightsPage,
   SettingsPage,
 } from './pages/AppPages';
+import { RepoImpactPage } from './pages/RepoImpactPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RepoDiscoveryPage } from './pages/RepoDiscoveryPage';

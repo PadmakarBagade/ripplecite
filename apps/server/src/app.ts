@@ -29,6 +29,8 @@ import { createIndexingRoutes } from './modules/indexing/routes.js';
 import type { IndexingService } from './modules/indexing/service.js';
 import { createGraphRoutes } from './modules/graph/routes.js';
 import type { GraphService } from './modules/graph/service.js';
+import { createImpactRoutes } from './modules/impact/routes.js';
+import type { ImpactService } from './modules/impact/service.js';
 
 export const APP_VERSION = '0.1.0';
 
@@ -48,6 +50,7 @@ export interface AppOptions {
   repositoriesService?: RepositoriesService | undefined;
   indexingService?: IndexingService | undefined;
   graphService?: GraphService | undefined;
+  impactService?: ImpactService | undefined;
   providers?:
     | {
         github: boolean;
@@ -84,6 +87,7 @@ export function createApp({
   repositoriesService,
   indexingService,
   graphService,
+  impactService,
   providers,
 }: AppOptions) {
   const app = express();
@@ -228,6 +232,12 @@ export function createApp({
   apiV1.use(
     createGraphRoutes({
       graphService: graphService ?? null,
+      requireAuth,
+    }),
+  );
+  apiV1.use(
+    createImpactRoutes({
+      impactService: impactService ?? null,
       requireAuth,
     }),
   );

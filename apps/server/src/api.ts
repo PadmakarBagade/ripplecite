@@ -23,6 +23,8 @@ import {
 } from './modules/indexing/service.js';
 import { createDrizzleGraphRepository } from './modules/graph/repository.js';
 import { createGraphService, type GraphService } from './modules/graph/service.js';
+import { createDrizzleImpactRepository } from './modules/impact/repository.js';
+import { createImpactService, type ImpactService } from './modules/impact/service.js';
 import { createDrizzleRepositoriesRepository } from './modules/repositories/repository.js';
 import {
   createRepositoriesService,
@@ -45,6 +47,7 @@ async function main() {
   let repositoriesService: RepositoriesService | undefined;
   let indexingService: IndexingService | undefined;
   let graphService: GraphService | undefined;
+  let impactService: ImpactService | undefined;
   let apiBoss: PgBoss | undefined;
 
   if (env.DATABASE_URL) {
@@ -115,6 +118,7 @@ async function main() {
         : undefined,
     });
     graphService = createGraphService(createDrizzleGraphRepository(dbHandle.db));
+    impactService = createImpactService(createDrizzleImpactRepository(dbHandle.db));
   } else {
     logger.warn(
       'DATABASE_URL is not set — auth and database-backed endpoints will return 503 until configured',
@@ -138,6 +142,7 @@ async function main() {
     repositoriesService,
     indexingService,
     graphService,
+    impactService,
   });
 
   let worker: WorkerHandle | undefined;

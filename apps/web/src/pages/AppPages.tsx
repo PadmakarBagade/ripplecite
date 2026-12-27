@@ -1,11 +1,4 @@
-import {
-  BookOpen,
-  FileCheck2,
-  GitCompareArrows,
-  Lightbulb,
-  MessageSquare,
-  Settings,
-} from 'lucide-react';
+import { BookOpen, FileCheck2, Lightbulb, MessageSquare, Settings } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState } from '../components/EmptyState';
 
@@ -38,16 +31,6 @@ export function SettingsPage() {
         description="GitHub App connections, exclusion patterns, and AI provider status appear here as those phases land."
       />
     </div>
-  );
-}
-
-export function RepoImpactPage() {
-  return (
-    <EmptyState
-      icon={<GitCompareArrows className="h-5 w-5" />}
-      title="No impact reports yet"
-      description="What-if simulation, commit comparisons, before/after graph diffs, and CI checks activate in Phase 7."
-    />
   );
 }
 
