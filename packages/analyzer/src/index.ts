@@ -76,3 +76,23 @@ export {
   type ImpactWhatIfChangeType,
   type PriorityFactor,
 } from './impact.js';
+export {
+  findProtectedWarnings,
+  reconcileContract,
+  renderContractMarkdown,
+  type ContractItemSpec,
+  type ContractPrimaryStatus,
+  type ContractReconcileOutput,
+  type ContractReconcileResultItem,
+} from './contracts.js';
+export {
+  computeTrustScoreBacktest,
+  evaluateEdgeDecisionsStaleness,
+  MAX_BACKTEST_COMMITS,
+  MIN_BACKTEST_COMMITS,
+  TRUST_SCORE_CAVEAT,
+  type BacktestCommitSample,
+  type BacktestResult,
+  type EvaluatedEdgeDecision,
+  type StoredEdgeDecision,
+} from './trust.js';

@@ -87,18 +87,18 @@ Statuses: `not started` · `in progress` · `done` (with proving test) · `block
 
 ## Phase 7A — Change Contract
 
-| Requirement                                                                    | Status      | Notes / Proving Test |
-| ------------------------------------------------------------------------------ | ----------- | -------------------- |
-| Create, edit draft, freeze (immutable + versioning), warn on protected overlap | not started | `SPEC.md` §9A        |
-| Reconcile with 5-status precedence, review notes, blind spots, export `.md`    | not started | `SPEC.md` §9A        |
-| All contract status & immutability tests                                       | not started | `SPEC.md` §17        |
+| Requirement                                                                    | Status | Notes / Proving Test                                                                     |
+| ------------------------------------------------------------------------------ | ------ | ---------------------------------------------------------------------------------------- |
+| Create, edit draft, freeze (immutable + versioning), warn on protected overlap | done   | `apps/server/src/modules/contracts/*`, `apps/web/src/pages/RepoContractsPage.tsx`        |
+| Reconcile with 5-status precedence, review notes, blind spots, export `.md`    | done   | `packages/analyzer/src/contracts.ts`, `contracts.test.ts`                                |
+| All contract status & immutability tests                                       | done   | `packages/analyzer/src/contracts.test.ts`, `apps/server/src/modules/contracts/*.test.ts` |
 
 ## Phase 7B — Human-confirmed links and Trust Score
 
-| Requirement                                                                          | Status      | Notes / Proving Test |
-| ------------------------------------------------------------------------------------ | ----------- | -------------------- |
-| Unresolved link candidates, confirm/reject/undo, persistence & staleness on re-index | not started | `SPEC.md` §7, §17    |
-| On-demand Trust Score backtest (parent-only, 20-commit min, caveats)                 | not started | `SPEC.md` §9B, §17   |
+| Requirement                                                                          | Status | Notes / Proving Test                                                                 |
+| ------------------------------------------------------------------------------------ | ------ | ------------------------------------------------------------------------------------ |
+| Unresolved link candidates, confirm/reject/undo, persistence & staleness on re-index | done   | `packages/analyzer/src/trust.ts`, `apps/server/src/modules/trust/*`, `trust.test.ts` |
+| On-demand Trust Score backtest (parent-only, 20-commit min, caveats)                 | done   | `packages/analyzer/src/trust.test.ts`, `apps/server/src/modules/trust/trust.test.ts` |
 
 ## Phase 8 — AI and assistant
 

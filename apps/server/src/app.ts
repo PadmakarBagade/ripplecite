@@ -31,6 +31,10 @@ import { createGraphRoutes } from './modules/graph/routes.js';
 import type { GraphService } from './modules/graph/service.js';
 import { createImpactRoutes } from './modules/impact/routes.js';
 import type { ImpactService } from './modules/impact/service.js';
+import { createContractsRoutes } from './modules/contracts/routes.js';
+import type { ContractsService } from './modules/contracts/service.js';
+import { createTrustRoutes } from './modules/trust/routes.js';
+import type { TrustService } from './modules/trust/service.js';
 
 export const APP_VERSION = '0.1.0';
 
@@ -51,6 +55,8 @@ export interface AppOptions {
   indexingService?: IndexingService | undefined;
   graphService?: GraphService | undefined;
   impactService?: ImpactService | undefined;
+  contractsService?: ContractsService | undefined;
+  trustService?: TrustService | undefined;
   providers?:
     | {
         github: boolean;
@@ -88,6 +94,8 @@ export function createApp({
   indexingService,
   graphService,
   impactService,
+  contractsService,
+  trustService,
   providers,
 }: AppOptions) {
   const app = express();
@@ -238,6 +246,18 @@ export function createApp({
   apiV1.use(
     createImpactRoutes({
       impactService: impactService ?? null,
+      requireAuth,
+    }),
+  );
+  apiV1.use(
+    createContractsRoutes({
+      contractsService: contractsService ?? null,
+      requireAuth,
+    }),
+  );
+  apiV1.use(
+    createTrustRoutes({
+      trustService: trustService ?? null,
       requireAuth,
     }),
   );

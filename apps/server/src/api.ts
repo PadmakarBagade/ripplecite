@@ -25,6 +25,10 @@ import { createDrizzleGraphRepository } from './modules/graph/repository.js';
 import { createGraphService, type GraphService } from './modules/graph/service.js';
 import { createDrizzleImpactRepository } from './modules/impact/repository.js';
 import { createImpactService, type ImpactService } from './modules/impact/service.js';
+import { createDrizzleContractsRepository } from './modules/contracts/repository.js';
+import { createContractsService, type ContractsService } from './modules/contracts/service.js';
+import { createDrizzleTrustRepository } from './modules/trust/repository.js';
+import { createTrustService, type TrustService } from './modules/trust/service.js';
 import { createDrizzleRepositoriesRepository } from './modules/repositories/repository.js';
 import {
   createRepositoriesService,
@@ -48,6 +52,8 @@ async function main() {
   let indexingService: IndexingService | undefined;
   let graphService: GraphService | undefined;
   let impactService: ImpactService | undefined;
+  let contractsService: ContractsService | undefined;
+  let trustService: TrustService | undefined;
   let apiBoss: PgBoss | undefined;
 
   if (env.DATABASE_URL) {
@@ -119,6 +125,8 @@ async function main() {
     });
     graphService = createGraphService(createDrizzleGraphRepository(dbHandle.db));
     impactService = createImpactService(createDrizzleImpactRepository(dbHandle.db));
+    contractsService = createContractsService(createDrizzleContractsRepository(dbHandle.db));
+    trustService = createTrustService(createDrizzleTrustRepository(dbHandle.db));
   } else {
     logger.warn(
       'DATABASE_URL is not set — auth and database-backed endpoints will return 503 until configured',
@@ -143,6 +151,8 @@ async function main() {
     indexingService,
     graphService,
     impactService,
+    contractsService,
+    trustService,
   });
 
   let worker: WorkerHandle | undefined;

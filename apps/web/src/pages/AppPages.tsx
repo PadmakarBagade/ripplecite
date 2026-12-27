@@ -1,4 +1,4 @@
-import { BookOpen, FileCheck2, Lightbulb, MessageSquare, Settings } from 'lucide-react';
+import { BookOpen, Lightbulb, MessageSquare, Settings } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState } from '../components/EmptyState';
 
@@ -31,16 +31,6 @@ export function SettingsPage() {
         description="GitHub App connections, exclusion patterns, and AI provider status appear here as those phases land."
       />
     </div>
-  );
-}
-
-export function RepoContractsPage() {
-  return (
-    <EmptyState
-      icon={<FileCheck2 className="h-5 w-5" />}
-      title="No Change Contracts yet"
-      description="Create, freeze, reconcile, review, and export Change Contracts starting Phase 7A."
-    />
   );
 }
 

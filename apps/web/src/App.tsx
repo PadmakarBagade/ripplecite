@@ -20,12 +20,12 @@ import { OnboardingPage } from './pages/OnboardingPage';
 import {
   ConversationsPage,
   RepoAssistantPage,
-  RepoContractsPage,
   RepoDocsPage,
   RepoInsightsPage,
   SettingsPage,
 } from './pages/AppPages';
 import { RepoImpactPage } from './pages/RepoImpactPage';
+import { RepoContractsPage } from './pages/RepoContractsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RepoDiscoveryPage } from './pages/RepoDiscoveryPage';
