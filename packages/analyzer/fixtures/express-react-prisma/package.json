@@ -1,0 +1,11 @@
+{
+  "name": "express-react-prisma-fixture",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "express": "^5.0.0",
+    "react": "^19.0.0",
+    "@prisma/client": "^6.0.0"
+  }
+}
+

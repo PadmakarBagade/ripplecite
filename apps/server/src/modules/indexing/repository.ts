@@ -6,11 +6,14 @@ import {
   changeContracts,
   comparisons,
   files,
+  graphEdges,
+  graphNodes,
   impactReports,
   indexJobs,
   messages,
   repositories,
   snapshots,
+  symbols as symbolsTable,
 } from '../../db/schema/index.js';
 
 export interface IndexJobRecord {
@@ -48,6 +51,38 @@ export interface PublishSnapshotInput {
   commitSha: string;
   analyzerVersion: string;
   coverage: CoverageReport;
+  symbols?: Array<{
+    stableKey: string;
+    filePath: string;
+    kind: string;
+    name: string;
+    signature: string | null;
+    contentHash: string;
+    startLine: number;
+    endLine: number;
+    exported: boolean;
+  }>;
+  nodes?: Array<{
+    stableKey: string;
+    kind: string;
+    label: string;
+    layer: string;
+    layerConfidence: string;
+    filePath: string | null;
+    symbolKey: string | null;
+    metadata: Record<string, unknown>;
+  }>;
+  edges?: Array<{
+    sourceKey: string;
+    targetKey: string;
+    kind: string;
+    confidence: string;
+    extractor: string;
+    evidenceFile: string;
+    startLine: number;
+    endLine: number;
+    reason: string;
+  }>;
   files: Array<{
     path: string;
     language: string;
@@ -333,19 +368,111 @@ export function createDrizzleIndexingRepository(db: Database): IndexingRepositor
           .returning({ id: snapshots.id });
         if (!snapshot) throw new Error('Failed to create snapshot.');
 
-        // 3. Insert files
+        // 3. Insert files and track fileId by path
+        const fileIdByPath = new Map<string, string>();
         if (input.files.length > 0) {
-          await tx.insert(files).values(
-            input.files.map((f) => ({
-              snapshotId: snapshot.id,
-              blobId: blobIdByHash.get(f.contentHash) ?? null,
-              path: f.path,
-              language: f.language,
-              lines: f.lines,
-              supportLevel: f.supportLevel,
-              skipReason: null,
-            })),
-          );
+          const insertedFiles = await tx
+            .insert(files)
+            .values(
+              input.files.map((f) => ({
+                snapshotId: snapshot.id,
+                blobId: blobIdByHash.get(f.contentHash) ?? null,
+                path: f.path,
+                language: f.language,
+                lines: f.lines,
+                supportLevel: f.supportLevel,
+                skipReason: null,
+              })),
+            )
+            .returning({ id: files.id, path: files.path });
+          for (const f of insertedFiles) {
+            fileIdByPath.set(f.path, f.id);
+          }
+        }
+
+        // 3b. Persist extracted symbols
+        const symbolIdByKey = new Map<string, string>();
+        if (input.symbols && input.symbols.length > 0) {
+          const symRows = input.symbols
+            .map((s) => {
+              const fileId = fileIdByPath.get(s.filePath);
+              if (!fileId) return null;
+              return {
+                snapshotId: snapshot.id,
+                fileId,
+                stableKey: s.stableKey,
+                kind: s.kind,
+                name: s.name,
+                signature: s.signature,
+                contentHash: s.contentHash,
+                startLine: s.startLine,
+                endLine: s.endLine,
+                exported: s.exported,
+              };
+            })
+            .filter((r): r is NonNullable<typeof r> => r !== null);
+
+          if (symRows.length > 0) {
+            const insertedSyms = await tx
+              .insert(symbolsTable)
+              .values(symRows)
+              .returning({ id: symbolsTable.id, stableKey: symbolsTable.stableKey });
+            for (const s of insertedSyms) {
+              symbolIdByKey.set(s.stableKey, s.id);
+            }
+          }
+        }
+
+        // 3c. Persist graph nodes
+        const nodeIdByKey = new Map<string, string>();
+        if (input.nodes && input.nodes.length > 0) {
+          const insertedNodes = await tx
+            .insert(graphNodes)
+            .values(
+              input.nodes.map((n) => ({
+                snapshotId: snapshot.id,
+                stableKey: n.stableKey,
+                kind: n.kind,
+                label: n.label,
+                layer: n.layer,
+                layerConfidence: n.layerConfidence,
+                fileId: n.filePath ? (fileIdByPath.get(n.filePath) ?? null) : null,
+                symbolId: n.symbolKey ? (symbolIdByKey.get(n.symbolKey) ?? null) : null,
+                metadata: n.metadata,
+              })),
+            )
+            .onConflictDoNothing({ target: [graphNodes.snapshotId, graphNodes.stableKey] })
+            .returning({ id: graphNodes.id, stableKey: graphNodes.stableKey });
+          for (const n of insertedNodes) {
+            nodeIdByKey.set(n.stableKey, n.id);
+          }
+        }
+
+        // 3d. Persist graph edges where both endpoint nodes exist
+        if (input.edges && input.edges.length > 0) {
+          const edgeRows = input.edges
+            .map((e) => {
+              const sourceId = nodeIdByKey.get(e.sourceKey);
+              const targetId = nodeIdByKey.get(e.targetKey);
+              if (!sourceId || !targetId) return null;
+              return {
+                snapshotId: snapshot.id,
+                sourceId,
+                targetId,
+                kind: e.kind,
+                confidence: e.confidence,
+                extractor: e.extractor,
+                evidenceFileId: fileIdByPath.get(e.evidenceFile) ?? null,
+                startLine: e.startLine,
+                endLine: e.endLine,
+                reason: e.reason,
+              };
+            })
+            .filter((r): r is NonNullable<typeof r> => r !== null);
+
+          if (edgeRows.length > 0) {
+            await tx.insert(graphEdges).values(edgeRows);
+          }
         }
 
         // 4. Mark snapshot completed and point repository.currentSnapshotId atomically

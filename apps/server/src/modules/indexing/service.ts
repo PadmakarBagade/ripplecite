@@ -216,11 +216,23 @@ export function createIndexingService(options: {
           progress: 20,
         });
 
-        const stageProgress: Record<'inventory' | 'filter' | 'secret_scan' | 'chunk', number> = {
-          inventory: 25,
-          filter: 40,
-          secret_scan: 55,
-          chunk: 75,
+        const stageProgress: Record<
+          | 'inventory'
+          | 'filter'
+          | 'secret_scan'
+          | 'parse'
+          | 'resolve'
+          | 'extract_frameworks'
+          | 'chunk',
+          number
+        > = {
+          inventory: 20,
+          filter: 30,
+          secret_scan: 40,
+          parse: 52,
+          resolve: 65,
+          extract_frameworks: 75,
+          chunk: 85,
         };
 
         const analysis = await analyzeDir({
@@ -253,6 +265,9 @@ export function createIndexingService(options: {
           analyzerVersion: analysis.analyzerVersion,
           coverage: analysis.coverage,
           files: analysis.files,
+          symbols: analysis.symbols,
+          nodes: analysis.nodes,
+          edges: analysis.edges,
         });
 
         await repo.cleanupSnapshotRetention(target.id, 5);

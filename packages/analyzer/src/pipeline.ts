@@ -1,13 +1,23 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
+import path from 'node:path';
 import { chunkFile, type CodeChunk } from './chunk.js';
 import { collectAndFilterFiles, isProbablyBinaryBuffer, type SkippedFile } from './filter.js';
+import {
+  classifyLayer,
+  makeNodeKey,
+  type EdgeConfidence,
+  type ExtractedSymbol,
+  type GraphEdge,
+  type GraphNode,
+} from './graph.js';
 import { detectLanguage, getSupportLevel, type SupportLevel } from './language.js';
+import { extractPrismaSchema } from './prisma.js';
+import { analyzePythonFiles } from './pythonAnalyzer.js';
 import { redactSecrets } from './redact.js';
+import { analyzeTypeScriptProject } from './tsAnalyzer.js';
 
-export const ANALYZER_VERSION = '0.1.0';
-
-export type EdgeConfidence = 'resolved' | 'human_confirmed' | 'heuristic' | 'ai_inferred';
+export const ANALYZER_VERSION = '0.2.0';
 
 export interface AnalyzeOptions {
   rootDir: string;
@@ -18,7 +28,17 @@ export interface AnalyzeOptions {
   userExcludePatterns?: readonly string[] | undefined;
   forcePushFallback?: boolean | undefined;
   onStage?:
-    ((stage: 'inventory' | 'filter' | 'secret_scan' | 'chunk') => void | Promise<void>) | undefined;
+    | ((
+        stage:
+          | 'inventory'
+          | 'filter'
+          | 'secret_scan'
+          | 'parse'
+          | 'resolve'
+          | 'extract_frameworks'
+          | 'chunk',
+      ) => void | Promise<void>)
+    | undefined;
 }
 
 export interface Diagnostic {
@@ -58,6 +78,9 @@ export interface RedactionRecord {
 export interface DirectoryAnalysisOutput {
   analyzerVersion: string;
   files: AnalyzedFile[];
+  symbols: ExtractedSymbol[];
+  nodes: GraphNode[];
+  edges: GraphEdge[];
   skippedFiles: SkippedFile[];
   lockfilePaths: string[];
   redactions: RedactionRecord[];
@@ -142,6 +165,69 @@ export async function analyzeDirectory(options: AnalyzeOptions): Promise<Directo
     }
   }
 
+  await options.onStage?.('parse');
+
+  const nodes: GraphNode[] = [];
+  const edges: GraphEdge[] = [];
+  const symbols: ExtractedSymbol[] = [];
+  const nodeKeySet = new Set<string>();
+  const modelKeyByLowerName = new Map<string, string>();
+
+  function addNode(node: GraphNode) {
+    if (nodeKeySet.has(node.stableKey)) return;
+    nodeKeySet.add(node.stableKey);
+    nodes.push(node);
+  }
+
+  // Create file nodes for all included files
+  for (const f of files) {
+    const fileLayer = classifyLayer(f.path, 'file');
+    addNode({
+      stableKey: makeNodeKey('file', f.path, f.path),
+      kind: 'file',
+      label: path.posix.basename(f.path),
+      layer: fileLayer.layer,
+      layerConfidence: fileLayer.confidence,
+      filePath: f.path,
+      symbolKey: null,
+      metadata: { language: f.language, supportLevel: f.supportLevel, lines: f.lines },
+    });
+  }
+
+  // Prisma schema extraction (before TS so read/write ops link to data models)
+  await options.onStage?.('extract_frameworks');
+  for (const f of files) {
+    if (f.path.toLowerCase().endsWith('.prisma')) {
+      const prismaRes = extractPrismaSchema(f.path, f.redactedContent);
+      symbols.push(...prismaRes.symbols);
+      for (const n of prismaRes.nodes) {
+        addNode(n);
+        if (n.kind === 'data_model') {
+          modelKeyByLowerName.set(n.label.toLowerCase(), n.stableKey);
+        }
+      }
+      edges.push(...prismaRes.edges);
+    }
+  }
+
+  await options.onStage?.('resolve');
+  const tsResult = await analyzeTypeScriptProject({
+    rootDir: options.rootDir,
+    files: files.map((f) => ({ path: f.path, redactedContent: f.redactedContent })),
+    existingModelKeys: modelKeyByLowerName,
+  });
+  symbols.push(...tsResult.symbols);
+  for (const n of tsResult.nodes) addNode(n);
+  edges.push(...tsResult.edges);
+  diagnostics.push(...tsResult.diagnostics);
+
+  const pyResult = await analyzePythonFiles({
+    files: files.map((f) => ({ path: f.path, redactedContent: f.redactedContent })),
+  });
+  symbols.push(...pyResult.symbols);
+  for (const n of pyResult.nodes) addNode(n);
+  edges.push(...pyResult.edges);
+
   await options.onStage?.('chunk');
   for (const file of files) {
     file.chunks = chunkFile(file.path, file.redactedContent);
@@ -150,6 +236,9 @@ export async function analyzeDirectory(options: AnalyzeOptions): Promise<Directo
   return {
     analyzerVersion: ANALYZER_VERSION,
     files,
+    symbols,
+    nodes,
+    edges,
     skippedFiles,
     lockfilePaths: filterResult.lockfilePaths,
     redactions,
@@ -161,14 +250,16 @@ export async function analyzeDirectory(options: AnalyzeOptions): Promise<Directo
       failedCount,
       skippedFiles,
       redactions,
-      resolvedImports: 0,
-      unresolvedImports: 0,
-      resolvedCalls: 0,
-      unresolvedCalls: 0,
-      dynamicConstructs: 0,
+      resolvedImports: tsResult.stats.resolvedImports + pyResult.resolvedImports,
+      unresolvedImports: tsResult.stats.unresolvedImports + pyResult.unresolvedImports,
+      resolvedCalls: tsResult.stats.resolvedCalls,
+      unresolvedCalls: tsResult.stats.unresolvedCalls + pyResult.unresolvedCalls,
+      dynamicConstructs: tsResult.stats.dynamicConstructs,
       userConfirmedLinks: 0,
       forcePushFallback: Boolean(options.forcePushFallback),
       semanticSearchStatus: 'disabled',
     },
   };
 }
+
+export type { EdgeConfidence };

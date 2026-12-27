@@ -1,0 +1,14 @@
+{
+  "expectedFileImports": [
+    ["app/service.py", "app/models.py"],
+    ["app/main.py", "app/service.py"]
+  ],
+  "expectedSymbols": ["Item", "get_item", "create_item", "read_item", "add_item"],
+  "expectedRoutes": ["GET /items/:param", "POST /items"],
+  "expectedConfigKeys": ["API_KEY"],
+  "expectedCalls": [
+    ["app/main.py", "get_item"],
+    ["app/main.py", "create_item"]
+  ]
+}
+

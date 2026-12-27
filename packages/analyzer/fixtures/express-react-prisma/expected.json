@@ -1,0 +1,34 @@
+{
+  "expectedFileImports": [
+    ["src/services/index.ts", "src/services/userService.ts"],
+    ["src/routes/users.ts", "src/services/index.ts"],
+    ["src/server.ts", "src/config/env.ts"],
+    ["src/server.ts", "src/routes/users.ts"],
+    ["src/web/UserCard.tsx", "src/web/Avatar.tsx"],
+    ["src/web/UserPage.tsx", "src/web/UserCard.tsx"],
+    ["src/services/userService.test.ts", "src/services/userService.ts"]
+  ],
+  "expectedReExports": [["src/services/index.ts", "src/services/userService.ts"]],
+  "expectedCalls": [
+    ["src/routes/users.ts", "getUserById"],
+    ["src/routes/users.ts", "createUser"],
+    ["src/services/userService.test.ts", "getUserById"]
+  ],
+  "expectedRenders": [
+    ["src/web/UserCard.tsx", "Avatar"],
+    ["src/web/UserPage.tsx", "UserCard"]
+  ],
+  "expectedInheritance": [
+    ["UserService", "BaseService", "extends"],
+    ["UserService", "Identifiable", "implements"]
+  ],
+  "expectedRoutes": ["GET /api/users/:param", "POST /api/users"],
+  "expectedRouteRequests": [
+    ["src/web/UserPage.tsx", "GET /api/users/:param"],
+    ["src/web/UserPage.tsx", "POST /api/users"]
+  ],
+  "expectedModels": ["User", "Post"],
+  "expectedModelRelations": [["Post", "User"]],
+  "expectedConfigKeys": ["DATABASE_URL", "JWT_SECRET"],
+  "expectedTests": [["src/services/userService.test.ts", "src/services/userService.ts"]]
+}

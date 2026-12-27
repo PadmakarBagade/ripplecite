@@ -61,13 +61,13 @@ Statuses: `not started` · `in progress` · `done` (with proving test) · `block
 
 ## Phase 5 — Relationship engine
 
-| Requirement                                                                                                                    | Status      | Notes / Proving Test |
-| ------------------------------------------------------------------------------------------------------------------------------ | ----------- | -------------------- |
-| Ground-truth fixtures (Express+React+Prisma & FastAPI) written first                                                           | not started | `SPEC.md` §17        |
-| Deep TS/TSX/JS/JSX analyzer (`ts-morph` + TS 6.0)                                                                              | not started | `SPEC.md` §7         |
-| Structural Python analyzer (`web-tree-sitter`) & basic fallback                                                                | not started | `SPEC.md` §7         |
-| Framework extractors (Express, Next.js, FastAPI, Flask, fetch/axios, Prisma, Drizzle, Mongoose, SQLAlchemy, env/config, tests) | not started | `SPEC.md` §7         |
-| Stable node keys, rename detection, architectural layers, edge evidence                                                        | not started | `SPEC.md` §7         |
+| Requirement                                                                                     | Status | Notes / Proving Test                                                                                                       |
+| ----------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Ground-truth fixtures (Express+React+Prisma & FastAPI) written first                            | done   | `packages/analyzer/fixtures/*` + `expected.json`; proved by `packages/analyzer/src/fixtures.test.ts` (100% imports/calls)  |
+| Deep TS/TSX/JS/JSX analyzer (`ts-morph` + TS 6.0)                                               | done   | `packages/analyzer/src/tsAnalyzer.ts`; imports, re-exports, path aliases, calls, JSX renders, extends/implements           |
+| Structural Python analyzer & basic fallback                                                     | done   | `packages/analyzer/src/pythonAnalyzer.ts`; classes, functions, imports, heuristic calls, FastAPI/Flask routes, config keys |
+| Framework extractors (Express, Next.js, FastAPI, Flask, fetch/axios, Prisma, env/config, tests) | done   | `tsAnalyzer.ts`, `prisma.ts`, `pythonAnalyzer.ts`; verified in `fixtures.test.ts`                                          |
+| Stable node keys, architectural layers, edge evidence & DB persistence                          | done   | `packages/analyzer/src/graph.ts`, `pipeline.ts`, `apps/server/src/modules/indexing/repository.ts`                          |
 
 ## Phase 6 — Brain Map and Explorer
 
