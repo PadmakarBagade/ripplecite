@@ -162,4 +162,3 @@ export const backtestRunDtoSchema = z.object({
   createdAt: z.string(),
 });
 export type BacktestRunDto = z.infer<typeof backtestRunDtoSchema>;
-

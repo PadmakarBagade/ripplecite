@@ -29,6 +29,15 @@ import { createDrizzleContractsRepository } from './modules/contracts/repository
 import { createContractsService, type ContractsService } from './modules/contracts/service.js';
 import { createDrizzleTrustRepository } from './modules/trust/repository.js';
 import { createTrustService, type TrustService } from './modules/trust/service.js';
+import {
+  createDrizzleAssistantService,
+  type AiConfig,
+  type AssistantService,
+} from './modules/assistant/routes.js';
+import {
+  createDrizzleWorkspaceService,
+  type WorkspaceService,
+} from './modules/workspace/routes.js';
 import { createDrizzleRepositoriesRepository } from './modules/repositories/repository.js';
 import {
   createRepositoriesService,
@@ -54,6 +63,17 @@ async function main() {
   let impactService: ImpactService | undefined;
   let contractsService: ContractsService | undefined;
   let trustService: TrustService | undefined;
+  let assistantService: AssistantService | undefined;
+  let workspaceService: WorkspaceService | undefined;
+
+  const aiConfig: AiConfig = {
+    configured: Boolean(env.GEMINI_API_KEY && env.GEMINI_CHAT_MODEL && env.GEMINI_EMBEDDING_MODEL),
+    dataPolicy: env.AI_DATA_POLICY,
+    chatModel: env.GEMINI_CHAT_MODEL ?? null,
+    embeddingModel: env.GEMINI_EMBEDDING_MODEL ?? null,
+    embeddingDimensions: env.EMBEDDING_DIMENSIONS,
+    tokenCapPerUser: 100_000,
+  };
   let apiBoss: PgBoss | undefined;
 
   if (env.DATABASE_URL) {
@@ -127,6 +147,8 @@ async function main() {
     impactService = createImpactService(createDrizzleImpactRepository(dbHandle.db));
     contractsService = createContractsService(createDrizzleContractsRepository(dbHandle.db));
     trustService = createTrustService(createDrizzleTrustRepository(dbHandle.db));
+    assistantService = createDrizzleAssistantService(dbHandle.db, aiConfig);
+    workspaceService = createDrizzleWorkspaceService(dbHandle.db);
   } else {
     logger.warn(
       'DATABASE_URL is not set — auth and database-backed endpoints will return 503 until configured',
@@ -153,6 +175,9 @@ async function main() {
     impactService,
     contractsService,
     trustService,
+    assistantService,
+    workspaceService,
+    aiConfig,
   });
 
   let worker: WorkerHandle | undefined;

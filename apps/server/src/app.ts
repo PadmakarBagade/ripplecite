@@ -35,6 +35,12 @@ import { createContractsRoutes } from './modules/contracts/routes.js';
 import type { ContractsService } from './modules/contracts/service.js';
 import { createTrustRoutes } from './modules/trust/routes.js';
 import type { TrustService } from './modules/trust/service.js';
+import {
+  createAssistantRoutes,
+  type AiConfig,
+  type AssistantService,
+} from './modules/assistant/routes.js';
+import { createWorkspaceRoutes, type WorkspaceService } from './modules/workspace/routes.js';
 
 export const APP_VERSION = '0.1.0';
 
@@ -57,6 +63,9 @@ export interface AppOptions {
   impactService?: ImpactService | undefined;
   contractsService?: ContractsService | undefined;
   trustService?: TrustService | undefined;
+  assistantService?: AssistantService | undefined;
+  workspaceService?: WorkspaceService | undefined;
+  aiConfig?: AiConfig | undefined;
   providers?:
     | {
         github: boolean;
@@ -96,6 +105,9 @@ export function createApp({
   impactService,
   contractsService,
   trustService,
+  assistantService,
+  workspaceService,
+  aiConfig,
   providers,
 }: AppOptions) {
   const app = express();
@@ -258,6 +270,26 @@ export function createApp({
   apiV1.use(
     createTrustRoutes({
       trustService: trustService ?? null,
+      requireAuth,
+    }),
+  );
+  apiV1.use(
+    createAssistantRoutes({
+      assistantService: assistantService ?? null,
+      aiConfig: aiConfig ?? {
+        configured: false,
+        dataPolicy: 'free',
+        chatModel: null,
+        embeddingModel: null,
+        embeddingDimensions: 768,
+        tokenCapPerUser: 100_000,
+      },
+      requireAuth,
+    }),
+  );
+  apiV1.use(
+    createWorkspaceRoutes({
+      workspaceService: workspaceService ?? null,
       requireAuth,
     }),
   );

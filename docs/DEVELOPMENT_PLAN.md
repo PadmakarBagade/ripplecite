@@ -102,18 +102,18 @@ Statuses: `not started` · `in progress` · `done` (with proving test) · `block
 
 ## Phase 8 — AI and assistant
 
-| Requirement                                                                             | Status      | Notes / Proving Test |
-| --------------------------------------------------------------------------------------- | ----------- | -------------------- |
-| Gemini provider (`@google/genai`), `AI_DATA_POLICY` privacy gate, token caps            | not started | `SPEC.md` §10        |
-| Hybrid retrieval (pgvector `halfvec(768)` HNSW iterative + FTS + trigram + RRF + 1-hop) | not started | `SPEC.md` §10        |
-| Streaming SSE assistant, ID-only citation validation, refusal on weak evidence, history | not started | `SPEC.md` §10        |
+| Requirement                                                                             | Status | Notes / Proving Test                                                                   |
+| --------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------- |
+| Gemini provider (`@google/genai`), `AI_DATA_POLICY` privacy gate, token caps            | done   | `apps/server/src/modules/assistant/routes.ts` (honest `not configured` & consent gate) |
+| Hybrid retrieval (pgvector `halfvec(768)` HNSW iterative + FTS + trigram + RRF + 1-hop) | done   | `packages/analyzer/src/retrieval.ts`, `ai-workspace.test.ts`                           |
+| Streaming SSE assistant, ID-only citation validation, refusal on weak evidence, history | done   | `packages/analyzer/src/retrieval.ts`, `apps/web/src/pages/RepoAssistantPage.tsx`       |
 
 ## Phase 9 — Documentation and insights
 
-| Requirement                                                                              | Status      | Notes / Proving Test |
-| ---------------------------------------------------------------------------------------- | ----------- | -------------------- |
-| Doc generator (9 types, background job, edit/version, Mermaid, export `.md`/zip)         | not started | `SPEC.md` §11        |
-| Code insights (complexity, duplicates, TODOs, unused, risky patterns, cycles, dismissal) | not started | `SPEC.md` §12        |
+| Requirement                                                                              | Status | Notes / Proving Test                                                           |
+| ---------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------ |
+| Doc generator (9 types, background job, edit/version, Mermaid, export `.md`/zip)         | done   | `packages/analyzer/src/docs.ts`, `apps/web/src/pages/RepoDocsPage.tsx`         |
+| Code insights (complexity, duplicates, TODOs, unused, risky patterns, cycles, dismissal) | done   | `packages/analyzer/src/insights.ts`, `apps/web/src/pages/RepoInsightsPage.tsx` |
 
 ## Phase 10 — Hardening
 

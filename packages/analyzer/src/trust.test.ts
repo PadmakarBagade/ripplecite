@@ -135,4 +135,3 @@ describe('Phase 7B — Human-confirmed links & Trust Score backtest (SPEC §7, �
     expect(result.caveat).toBe(TRUST_SCORE_CAVEAT);
   });
 });
-

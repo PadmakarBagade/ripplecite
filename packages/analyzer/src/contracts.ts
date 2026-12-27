@@ -236,4 +236,3 @@ export function renderContractMarkdown(params: {
 
   return lines.join('\n');
 }
-

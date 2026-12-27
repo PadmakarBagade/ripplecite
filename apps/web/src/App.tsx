@@ -17,15 +17,12 @@ import {
   VerifyEmailPage,
 } from './pages/AuthPages';
 import { OnboardingPage } from './pages/OnboardingPage';
-import {
-  ConversationsPage,
-  RepoAssistantPage,
-  RepoDocsPage,
-  RepoInsightsPage,
-  SettingsPage,
-} from './pages/AppPages';
+import { ConversationsPage, SettingsPage } from './pages/AppPages';
 import { RepoImpactPage } from './pages/RepoImpactPage';
 import { RepoContractsPage } from './pages/RepoContractsPage';
+import { RepoAssistantPage } from './pages/RepoAssistantPage';
+import { RepoDocsPage } from './pages/RepoDocsPage';
+import { RepoInsightsPage } from './pages/RepoInsightsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RepoDiscoveryPage } from './pages/RepoDiscoveryPage';

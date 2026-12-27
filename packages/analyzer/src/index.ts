@@ -96,3 +96,26 @@ export {
   type EvaluatedEdgeDecision,
   type StoredEdgeDecision,
 } from './trust.js';
+export {
+  buildGroundedPrompt,
+  classifyQuestion,
+  reciprocalRankFusion,
+  splitCodeIdentifiers,
+  validateCitations,
+  type ContextItem,
+  type QuestionCategory,
+  type RankedId,
+  type ValidatedCitationResult,
+} from './retrieval.js';
+export {
+  analyzeCodeInsights,
+  type HeuristicFinding,
+  type InsightsAnalysisResult,
+  type InsightsInputFile,
+  type InsightSeverity,
+} from './insights.js';
+export {
+  buildMermaidArchitectureDiagram,
+  generateDocumentFromGraph,
+  type GeneratedDocType,
+} from './docs.js';

@@ -187,4 +187,3 @@ export function computeTrustScoreBacktest(
     caveat: TRUST_SCORE_CAVEAT,
   };
 }
-

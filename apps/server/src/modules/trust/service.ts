@@ -154,4 +154,3 @@ export function createTrustService(repo: TrustRepository): TrustService {
     },
   };
 }
-

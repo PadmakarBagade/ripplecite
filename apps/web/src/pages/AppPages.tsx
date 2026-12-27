@@ -1,4 +1,4 @@
-import { BookOpen, Lightbulb, MessageSquare, Settings } from 'lucide-react';
+import { MessageSquare, Settings } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState } from '../components/EmptyState';
 
@@ -11,8 +11,8 @@ export function ConversationsPage() {
       />
       <EmptyState
         icon={<MessageSquare className="h-5 w-5" />}
-        title="No conversations yet"
-        description="Source-grounded AI conversations and citation history are implemented in Phase 8."
+        title="Open a repository to start a conversation"
+        description="Source-grounded AI conversations are scoped per repository under the Assistant tab."
       />
     </div>
   );
@@ -27,39 +27,9 @@ export function SettingsPage() {
       />
       <EmptyState
         icon={<Settings className="h-5 w-5" />}
-        title="Settings connect in Phases 3–8"
-        description="GitHub App connections, exclusion patterns, and AI provider status appear here as those phases land."
+        title="Manage settings per profile or repository"
+        description="GitHub connections, AI privacy consent, and exclusion controls are available in Profile and each repository workspace."
       />
     </div>
-  );
-}
-
-export function RepoAssistantPage() {
-  return (
-    <EmptyState
-      icon={<MessageSquare className="h-5 w-5" />}
-      title="Assistant not configured"
-      description="Streaming answers with validated line citations and AI privacy gating activate in Phase 8."
-    />
-  );
-}
-
-export function RepoDocsPage() {
-  return (
-    <EmptyState
-      icon={<BookOpen className="h-5 w-5" />}
-      title="No generated documents yet"
-      description="Generate, edit, version, and export repository documentation starting Phase 9."
-    />
-  );
-}
-
-export function RepoInsightsPage() {
-  return (
-    <EmptyState
-      icon={<Lightbulb className="h-5 w-5" />}
-      title="Insights require a published snapshot"
-      description="Heuristic complexity, duplicates, TODOs, risky patterns, and cycles activate in Phase 9."
-    />
   );
 }
