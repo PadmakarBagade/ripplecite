@@ -81,10 +81,63 @@ export function exportGraphAsSvg(
 
 export function downloadTextFile(filename: string, content: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
+  downloadBlob(filename, blob);
+}
+
+function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+export async function exportGraphAsPng(
+  filename: string,
+  nodes: readonly GraphNodeDto[],
+  edges: readonly GraphEdgeDto[],
+  positions: Record<string, { x: number; y: number }>,
+): Promise<void> {
+  const svg = exportGraphAsSvg(nodes, edges, positions);
+  const match = /width="(\d+)"\s+height="(\d+)"/.exec(svg);
+  const width = match ? Number(match[1]) : 440;
+  const height = match ? Number(match[2]) : 280;
+
+  const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const svgUrl = URL.createObjectURL(svgBlob);
+
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('Failed to render SVG for PNG export'));
+      image.src = svgUrl;
+    });
+
+    const scale = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Canvas 2D context is unavailable');
+    }
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const pngBlob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error('Failed to encode PNG'));
+        }
+      }, 'image/png');
+    });
+
+    downloadBlob(filename, pngBlob);
+  } finally {
+    URL.revokeObjectURL(svgUrl);
+  }
 }

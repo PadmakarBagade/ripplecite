@@ -32,7 +32,12 @@ import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 import { ApiError, apiFetch } from '../lib/api-client';
-import { downloadTextFile, exportGraphAsMermaid, exportGraphAsSvg } from '../lib/graph-export';
+import {
+  downloadTextFile,
+  exportGraphAsMermaid,
+  exportGraphAsPng,
+  exportGraphAsSvg,
+} from '../lib/graph-export';
 import { toast } from '../stores/toast-store';
 
 const VIEW_OPTIONS: Array<{ id: GraphView; label: string }> = [
@@ -401,6 +406,26 @@ export function RepoMapPage() {
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           <span>SVG</span>
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            void exportGraphAsPng(`ripplecite-${view}.png`, graph.nodes, graph.edges, positions)
+              .then(() => toast({ tone: 'success', title: 'Exported PNG diagram' }))
+              .catch((err: unknown) =>
+                toast({
+                  tone: 'danger',
+                  title: 'PNG export failed',
+                  description: err instanceof Error ? err.message : 'Unable to export PNG',
+                }),
+              );
+          }}
+        >
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>PNG</span>
         </Button>
       </div>
 
