@@ -51,13 +51,13 @@ Statuses: `not started` · `in progress` · `done` (with proving test) · `block
 
 ## Phase 4 — Indexing pipeline
 
-| Requirement                                                                             | Status      | Notes / Proving Test  |
-| --------------------------------------------------------------------------------------- | ----------- | --------------------- |
-| `pg-boss` worker pipeline, SSE progress stream, cancel, stalled-job sweep               | not started | `SPEC.md` §6          |
-| Safe git fetch (no hooks/submodules/LFS/symlinks, path traversal guard, cleanup)        | not started | `SPEC.md` §6          |
-| Filtering (`.gitignore`, `.rippleciteignore`, excludes, limits) & secret scan/redaction | not started | `SPEC.md` §6          |
-| Symbol-aware chunking, incremental content-hash reuse, atomic snapshot publish          | not started | `SPEC.md` §6          |
-| Coverage report per snapshot & snapshot retention cleanup                               | not started | `SPEC.md` §6, §7, §13 |
+| Requirement                                                                             | Status | Notes / Proving Test                                                                                           |
+| --------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------- |
+| `pg-boss` worker pipeline, SSE progress stream, cancel, stalled-job sweep               | done   | `apps/server/src/worker.ts`, `modules/indexing/routes.ts`, `RepoSummaryPage.tsx`, `indexing.test.ts`           |
+| Safe git fetch (no hooks/submodules/LFS/symlinks, path traversal guard, cleanup)        | done   | `apps/server/src/modules/indexing/git.ts`; temp dir cleanup & force-push fallback tested in `indexing.test.ts` |
+| Filtering (`.gitignore`, `.rippleciteignore`, excludes, limits) & secret scan/redaction | done   | `packages/analyzer/src/filter.ts`, `redact.ts`; `packages/analyzer/src/pipeline.test.ts`                       |
+| Symbol-aware chunking, incremental content-hash reuse, atomic snapshot publish          | done   | `packages/analyzer/src/chunk.ts`, `modules/indexing/repository.ts`; failure resilience in `indexing.test.ts`   |
+| Coverage report per snapshot & snapshot retention cleanup                               | done   | `GET /api/v1/repositories/:id/coverage`, `CoverageMeter` on `RepoSummaryPage.tsx`, `cleanupSnapshotRetention`  |
 
 ## Phase 5 — Relationship engine
 

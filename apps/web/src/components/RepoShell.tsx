@@ -1,6 +1,16 @@
 import { NavLink, Outlet, useParams } from 'react-router';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  coverageReportSchema,
+  repositorySummarySchema,
+  triggerSyncResponseSchema,
+  type CoverageReport,
+  type RepositorySummary,
+} from '@ripplecite/shared';
 import { GitBranch, RefreshCw } from 'lucide-react';
 import { Button } from './ui/button';
+import { apiFetch } from '../lib/api-client';
+import { toast } from '../stores/toast-store';
 import { cn } from '../lib/utils';
 
 const repoTabs = [
@@ -16,7 +26,45 @@ const repoTabs = [
 
 export function RepoShell() {
   const { id } = useParams<{ id: string }>();
+  const queryClient = useQueryClient();
   const basePath = `/app/repos/${encodeURIComponent(id ?? '')}`;
+
+  const repoQuery = useQuery<RepositorySummary>({
+    queryKey: ['repository', id],
+    queryFn: async () =>
+      repositorySummarySchema.parse(await apiFetch<unknown>(`/api/v1/repositories/${id}`)),
+    enabled: Boolean(id),
+    retry: false,
+  });
+
+  const coverageQuery = useQuery<CoverageReport>({
+    queryKey: ['repository-coverage', id],
+    queryFn: async () =>
+      coverageReportSchema.parse(await apiFetch<unknown>(`/api/v1/repositories/${id}/coverage`)),
+    enabled: Boolean(id) && Boolean(repoQuery.data?.currentSnapshotId),
+    retry: false,
+  });
+
+  const syncMutation = useMutation({
+    mutationFn: async () =>
+      triggerSyncResponseSchema.parse(
+        await apiFetch<unknown>(`/api/v1/repositories/${id}/sync`, { method: 'POST' }),
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['repository-jobs', id] });
+      toast({ tone: 'info', title: 'Indexing job queued' });
+    },
+    onError: (err) => {
+      toast({
+        tone: 'danger',
+        title: 'Could not start sync',
+        description: err instanceof Error ? err.message : 'Request failed.',
+      });
+    },
+  });
+
+  const repo = repoQuery.data;
+  const commitShort = coverageQuery.data?.commitSha?.slice(0, 7);
 
   return (
     <div className="space-y-6">
@@ -24,23 +72,29 @@ export function RepoShell() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate font-mono text-sm font-medium text-foreground">
-              Repository: {id}
+              {repo ? repo.fullName : `Repository: ${id}`}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-border bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground">
               <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Not synced</span>
+              <span>
+                {repo ? repo.trackedBranch : '—'}
+                {commitShort ? ` @ ${commitShort}` : ''}
+              </span>
             </span>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              disabled
-              title="Available once repository indexing is wired in Phase 4"
+              disabled={!repo || syncMutation.isPending}
+              onClick={() => syncMutation.mutate()}
             >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Sync now</span>
+              <RefreshCw
+                className={cn('h-3.5 w-3.5', syncMutation.isPending && 'animate-spin')}
+                aria-hidden="true"
+              />
+              <span>{syncMutation.isPending ? 'Syncing…' : 'Sync now'}</span>
             </Button>
           </div>
         </div>

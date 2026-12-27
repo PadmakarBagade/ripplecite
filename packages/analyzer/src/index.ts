@@ -1,33 +1,25 @@
-/**
- * Pure static analysis library version.
- * Bump whenever analyzer output (symbols, edges, keys, or chunking) changes.
- */
-export const ANALYZER_VERSION = '0.1.0';
-
-export type SupportLevel = 'deep' | 'structural' | 'basic';
-
-export type EdgeConfidence = 'resolved' | 'human_confirmed' | 'heuristic' | 'ai_inferred';
-
-export interface AnalyzeOptions {
-  rootDir: string;
-  maxFiles: number;
-  maxFileBytes: number;
-  fileParseTimeoutMs: number;
-}
-
-export interface Diagnostic {
-  code: string;
-  message: string;
-  path?: string;
-}
-
-export interface LanguageAnalysisResult {
-  diagnostics: Diagnostic[];
-}
-
-export interface LanguageAnalyzer {
-  readonly id: string;
-  readonly supportLevel: SupportLevel;
-  supports(filePath: string): boolean;
-  analyze(files: readonly string[], options: AnalyzeOptions): Promise<LanguageAnalysisResult>;
-}
+export {
+  ANALYZER_VERSION,
+  analyzeDirectory,
+  type AnalyzeOptions,
+  type AnalyzedFile,
+  type Diagnostic,
+  type DirectoryAnalysisOutput,
+  type EdgeConfidence,
+  type LanguageAnalysisResult,
+  type LanguageAnalyzer,
+  type RedactionRecord,
+} from './pipeline.js';
+export { chunkFile, type ChunkOptions, type CodeChunk } from './chunk.js';
+export {
+  collectAndFilterFiles,
+  isMinifiedOrGenerated,
+  isProbablyBinaryBuffer,
+  isSecretFileName,
+  type FilterOptions,
+  type FilterResult,
+  type InventoryFile,
+  type SkippedFile,
+} from './filter.js';
+export { detectLanguage, getSupportLevel, type SupportLevel } from './language.js';
+export { redactSecrets, type RedactResult, type RedactionMatch } from './redact.js';

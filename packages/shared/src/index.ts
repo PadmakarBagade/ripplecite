@@ -40,3 +40,20 @@ export {
   type RepositorySummary,
   type UpdateRepositoryRequest,
 } from './github.js';
+
+export {
+  coverageReportSchema,
+  indexJobStageSchema,
+  indexJobStatusSchema,
+  indexJobSummarySchema,
+  jobsListResponseSchema,
+  redactionLocationSchema,
+  skippedFileSchema,
+  triggerSyncResponseSchema,
+  type CoverageReport,
+  type IndexJobStage,
+  type IndexJobStatus,
+  type IndexJobSummary,
+  type JobsListResponse,
+  type TriggerSyncResponse,
+} from './indexing.js';

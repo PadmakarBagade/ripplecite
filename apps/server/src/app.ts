@@ -25,6 +25,8 @@ import { createGitHubRoutes, createGitHubWebhookHandler } from './modules/github
 import type { GitHubService } from './modules/github/service.js';
 import { createRepositoriesRoutes } from './modules/repositories/routes.js';
 import type { RepositoriesService } from './modules/repositories/service.js';
+import { createIndexingRoutes } from './modules/indexing/routes.js';
+import type { IndexingService } from './modules/indexing/service.js';
 
 export const APP_VERSION = '0.1.0';
 
@@ -42,6 +44,7 @@ export interface AppOptions {
   dashboardService?: DashboardService | undefined;
   githubService?: GitHubService | undefined;
   repositoriesService?: RepositoriesService | undefined;
+  indexingService?: IndexingService | undefined;
   providers?:
     | {
         github: boolean;
@@ -76,6 +79,7 @@ export function createApp({
   dashboardService,
   githubService,
   repositoriesService,
+  indexingService,
   providers,
 }: AppOptions) {
   const app = express();
@@ -209,6 +213,12 @@ export function createApp({
       githubService: githubService ?? null,
       requireAuth,
       maxRepoBytes,
+    }),
+  );
+  apiV1.use(
+    createIndexingRoutes({
+      indexingService: indexingService ?? null,
+      requireAuth,
     }),
   );
   apiV1.use((req: Request, res: Response) => {

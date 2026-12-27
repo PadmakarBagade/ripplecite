@@ -24,6 +24,7 @@ export default defineConfig({
       PORT: '4173',
       APP_URL: 'http://127.0.0.1:4173',
       LOG_LEVEL: 'error',
+      DATABASE_URL: '',
     },
     url: 'http://127.0.0.1:4173/health',
     reuseExistingServer: !process.env.CI,
