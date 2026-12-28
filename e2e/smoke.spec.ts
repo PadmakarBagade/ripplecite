@@ -87,3 +87,47 @@ test('repository discovery page renders public URL import and GitHub App section
   await expect(page.getByLabel('Repository URL')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Import public URL' })).toBeVisible();
 });
+
+test('Phase 10 — all workspace tabs, keyboard landmarks, and landing screenshots', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  const routes = [
+    { path: '/app/repos/demo/map', screenshot: 'apps/web/public/screenshots/brain-map.png' },
+    {
+      path: '/app/repos/demo/impact',
+      screenshot: 'apps/web/public/screenshots/impact-analysis.png',
+    },
+    {
+      path: '/app/repos/demo/contracts',
+      screenshot: 'apps/web/public/screenshots/change-contracts.png',
+    },
+    { path: '/app/repos/demo/explorer' },
+    { path: '/app/repos/demo/assistant' },
+    { path: '/app/repos/demo/docs' },
+    { path: '/app/repos/demo/insights' },
+  ];
+
+  for (const r of routes) {
+    await page.goto(r.path);
+    await expect(page.getByRole('navigation', { name: 'Repository sections' })).toBeVisible();
+    await expect(page.getByRole('main')).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(overflow).toBe(false);
+
+    if (r.screenshot) {
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: r.screenshot, fullPage: false });
+    }
+  }
+
+  // Keyboard accessibility: Tab reaches interactive elements on landing page
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  const activeTag = await page.evaluate(() => document.activeElement?.tagName ?? '');
+  expect(['A', 'BUTTON', 'INPUT']).toContain(activeTag);
+});

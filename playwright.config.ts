@@ -21,6 +21,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       SERVE_STATIC: 'true',
+      RUN_WORKER_IN_API: 'false',
       PORT: '4173',
       APP_URL: 'http://127.0.0.1:4173',
       LOG_LEVEL: 'error',

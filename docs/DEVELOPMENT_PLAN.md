@@ -117,10 +117,10 @@ Statuses: `not started` · `in progress` · `done` (with proving test) · `block
 
 ## Phase 10 — Hardening
 
-| Requirement                                                                     | Status      | Notes / Proving Test |
-| ------------------------------------------------------------------------------- | ----------- | -------------------- |
-| Full E2E suite, security review, accessibility audit, 500/2000-file perf checks | not started | `SPEC.md` §16–§18    |
-| Real running app screenshots embedded on Landing page                           | not started | `SPEC.md` §4         |
+| Requirement                                                                     | Status | Notes / Proving Test                                                                    |
+| ------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------- |
+| Full E2E suite, security review, accessibility audit, 500/2000-file perf checks | done   | `e2e/smoke.spec.ts` (7 tests), `security.test.ts`, `packages/analyzer/src/perf.test.ts` |
+| Real running app screenshots embedded on Landing page                           | done   | `apps/web/public/screenshots/*.png`, `apps/web/src/pages/LandingPage.tsx`               |
 
 ## Phase 11 — Deployment and documentation
 

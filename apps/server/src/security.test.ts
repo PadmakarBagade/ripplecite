@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
+import { redactSecrets } from '@ripplecite/analyzer';
 import { createApp } from './app.js';
 import { loadEnv } from './env.js';
 import { createLogger } from './logger.js';
@@ -104,5 +105,20 @@ describe('security headers, origin CSRF guard, readiness, and env validation', (
         TOKEN_ENCRYPTION_KEY: 'abc',
       }),
     ).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it('redacts AWS, GitHub, and private key secrets before persistence', () => {
+    const sample = [
+      'AWS_KEY=AKIAIOSFODNN7EXAMPLE',
+      'GH_TOKEN=ghp_1234567890abcdefghijklmnopqrstuvwxyzABCD',
+      '-----BEGIN RSA PRIVATE KEY-----',
+      'MIIBOgIBAAJBALeFakeKeyMaterial',
+      '-----END RSA PRIVATE KEY-----',
+    ].join('\n');
+    const redacted = redactSecrets(sample);
+    expect(redacted.content).not.toContain('AKIAIOSFODNN7EXAMPLE');
+    expect(redacted.content).not.toContain('ghp_1234567890');
+    expect(redacted.content).not.toContain('MIIBOgIBAAJBALeFakeKeyMaterial');
+    expect(redacted.redactions.length).toBeGreaterThanOrEqual(2);
   });
 });

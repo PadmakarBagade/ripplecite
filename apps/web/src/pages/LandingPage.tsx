@@ -83,9 +83,38 @@ export function LandingPage() {
               <Link to="/app">Open workspace</Link>
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Live product screenshots will be captured from the running app and added in Phase 10.
-          </p>
+          <div className="grid gap-4 pt-4 sm:grid-cols-3">
+            <figure className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface-secondary">
+              <img
+                src="/screenshots/brain-map.png"
+                alt="Ripplecite Brain Map workspace view"
+                className="aspect-video w-full object-cover"
+              />
+              <figcaption className="px-3 py-2 text-xs text-muted-foreground">
+                Brain Map — multi-view dependency graph
+              </figcaption>
+            </figure>
+            <figure className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface-secondary">
+              <img
+                src="/screenshots/impact-analysis.png"
+                alt="Ripplecite Change Impact Analysis view"
+                className="aspect-video w-full object-cover"
+              />
+              <figcaption className="px-3 py-2 text-xs text-muted-foreground">
+                Impact Analysis — what-if &amp; commit diff
+              </figcaption>
+            </figure>
+            <figure className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface-secondary">
+              <img
+                src="/screenshots/change-contracts.png"
+                alt="Ripplecite Change Contracts and Trust Score view"
+                className="aspect-video w-full object-cover"
+              />
+              <figcaption className="px-3 py-2 text-xs text-muted-foreground">
+                Change Contracts — freeze &amp; reconcile
+              </figcaption>
+            </figure>
+          </div>
         </section>
 
         {/* How it works */}
