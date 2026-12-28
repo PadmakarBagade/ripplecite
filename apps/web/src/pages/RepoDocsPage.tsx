@@ -60,7 +60,7 @@ export function RepoDocsPage() {
   });
 
   const generateMutation = useMutation({
-    mutationFn: (confirmOverwrite = false) =>
+    mutationFn: (confirmOverwrite: boolean) =>
       fetchJson<DocumentDetail>(`/api/v1/repositories/${repoId}/documents`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
