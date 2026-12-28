@@ -175,4 +175,3 @@ export const dismissFindingRequestSchema = z.object({
   dismissed: z.boolean(),
 });
 export type DismissFindingRequest = z.infer<typeof dismissFindingRequestSchema>;
-

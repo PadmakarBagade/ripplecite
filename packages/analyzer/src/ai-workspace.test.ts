@@ -149,4 +149,3 @@ describe('Phase 9 — Code Insights & Docs Generator (SPEC §11, §12)', () => {
     expect(dbDoc).toContain('not determined from the repository');
   });
 });
-
